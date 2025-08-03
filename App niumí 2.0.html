@@ -1,0 +1,6591 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyFlow - Tu Centro de Concentración</title>
+  <style>
+    /* ===== RESET Y CONFIGURACIÓN BASE ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100vw;
+      overflow-x: hidden !important;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #4fffb0 0%, #3f9cff 100%);
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ===== NAVEGACIÓN PRINCIPAL ===== */
+    .nav-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .nav-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 70px;
+    }
+
+    .nav-logo {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #3968ae;
+      text-decoration: none;
+    }
+
+    .nav-menu {
+      display: flex;
+      gap: 1rem;
+      list-style: none;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link {
+      padding: 0.8rem 1.2rem;
+      color: #3968ae;
+      text-decoration: none;
+      border-radius: 25px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .nav-link:hover {
+      background: rgba(57, 104, 174, 0.1);
+      transform: translateY(-2px);
+    }
+
+    .nav-link.active {
+      background: #3968ae;
+      color: white;
+    }
+
+    /* ===== CONTENEDOR PRINCIPAL ===== */
+    .main-container {
+      margin-top: 70px;
+      min-height: calc(100vh - 70px);
+      padding: 2rem;
+    }
+
+    /* ===== SECCIONES ===== */
+    .section {
+      display: none;
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== PANTALLA DE INICIO ===== */
+    .welcome-section {
+      text-align: center;
+      padding: 3rem 0;
+    }
+
+    .welcome-container {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 3rem 4rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .welcome-title {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: #3968ae;
+      margin-bottom: 1.5rem;
+    }
+
+    .stats-card {
+      background: #3968ae;
+      color: white;
+      padding: 1.5rem 2rem;
+      border-radius: 16px;
+      margin: 2rem 0;
+      box-shadow: 0 10px 30px rgba(57, 104, 174, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .stats-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(57, 104, 174, 0.4);
+    }
+
+    .settings-icon {
+      position: absolute;
+      top: 30px;
+      right: 30px;
+      width: 50px;
+      height: 50px;
+      background: #3968ae;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1.5rem;
+      color: white;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(57, 104, 174, 0.3);
+    }
+
+    .settings-icon:hover {
+      transform: scale(1.1) rotate(90deg);
+      box-shadow: 0 8px 25px rgba(57, 104, 174, 0.4);
+    }
+
+    /* ===== MODAL DE CONFIGURACIÓN ===== */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .modal.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: white;
+      padding: 3rem;
+      border-radius: 20px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+      position: relative;
+      max-width: 400px;
+      width: 90%;
+      transform: scale(0.8);
+      transition: all 0.3s ease;
+    }
+
+    .modal.show .modal-content {
+      transform: scale(1);
+    }
+
+    .input-group {
+      position: relative;
+      margin: 2rem 0;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 1rem 1.5rem;
+      font-size: 1.1rem;
+      border: 2px solid #e1e8ed;
+      border-radius: 12px;
+      outline: none;
+      transition: all 0.3s ease;
+      background: #f8f9fa;
+    }
+
+    .input-group input:focus {
+      border-color: #3968ae;
+      background: white;
+      box-shadow: 0 0 0 3px rgba(57, 104, 174, 0.1);
+    }
+
+    .btn {
+      padding: 1rem 2rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: #3968ae;
+      color: white;
+      box-shadow: 0 5px 15px rgba(57, 104, 174, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(57, 104, 174, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f8f9fa;
+      color: #6c757d;
+      border: 2px solid #e1e8ed;
+    }
+
+    .btn-secondary:hover {
+      background: #e9ecef;
+      border-color: #adb5bd;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      .nav-content {
+        padding: 0 1rem;
+      }
+
+      .nav-menu {
+        gap: 0.5rem;
+      }
+
+      .nav-link {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+      }
+
+      .main-container {
+        padding: 1rem;
+      }
+
+      .welcome-container {
+        padding: 2rem;
+        margin: 1rem;
+      }
+
+      .welcome-title {
+        font-size: 2.2rem;
+      }
+
+      .settings-icon {
+        top: 20px;
+        right: 20px;
+        width: 45px;
+        height: 45px;
+      }
+    }
+
+    /* ===== UTILIDADES ===== */
+    .hidden {
+      display: none !important;
+    }
+
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(255,255,255,.3);
+      border-radius: 50%;
+      border-top-color: #fff;
+      animation: spin 1s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ===== ESTILOS DEL TEMPORIZADOR ===== */
+    .timer-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      width: 100%;
+      background: #f4f4f4;
+      padding-top: 20px;
+    }
+
+    .timer-section.hidden {
+      display: none;
+    }
+
+    .mode-selection {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      width: 100%;
+      background: #f4f4f4;
+      z-index: 1;
+    }
+
+    .mode-selection button {
+      background: #3968ae;
+      color: #fff;
+      margin: 12px 0;
+      padding: 18px 0;
+      font-size: 1.15em;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      width: 260px;
+      min-width: 200px;
+      max-width: 90vw;
+      display: block;
+      text-align: center;
+      box-sizing: border-box;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mode-selection button:hover { 
+      background: #27487a; 
+    }
+
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: #3968ae;
+      color: #fff;
+      font-size: 1em;
+      cursor: pointer;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 14px;
+      min-width: 60px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      text-decoration: none;
+      z-index: 10;
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover { 
+      background: #27487a; 
+    }
+
+    .timer-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      width: 100%;
+      padding: 60px 0 10px 0;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .svg-container {
+      position: relative;
+      width: 400px;
+      height: 400px;
+      max-width: 90vw;
+      max-height: 40vh;
+      margin: 0 auto 3px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-container svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      aspect-ratio: 1;
+      object-fit: contain;
+    }
+
+    .plant-emoji {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 3;
+      cursor: pointer;
+      user-select: none;
+      width: 75%;
+      height: 75%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8em;
+      pointer-events: auto;
+    }
+
+    .time-selector-handle {
+      position: absolute;
+      width: 35px;
+      height: 35px;
+      background: transparent;
+      border-radius: 50%;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      cursor: grab;
+      z-index: 5;
+      transition: all 0.1s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8em;
+      user-select: none;
+      pointer-events: auto;
+      margin-left: -17.5px;
+      margin-top: -17.5px;
+    }
+
+    .time-selector-handle:hover {
+      transform: translate(-50%, -50%) scale(1.2);
+    }
+
+    .time-selector-handle:active {
+      cursor: grabbing;
+    }
+
+    .time-display {
+      font-size: 1.8em;
+      font-weight: bold;
+      color: #3968ae;
+      margin: 1px 0;
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .time-display .seconds {
+      font-size: 0.6em;
+      margin-left: 4px;
+      color: #27487a;
+      vertical-align: super;
+      font-weight: normal;
+    }
+
+    #time, #time2, #time3 {
+      font-size: 3em;
+      text-align: center;
+      margin: 3px 0 1px 0;
+      font-weight: bold;
+      letter-spacing: 2px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin: 3px 0 0 0;
+    }
+
+    .timer-section .small-btn {
+      background: #3968ae;
+      color: #fff;
+      font-size: 1em;
+      padding: 8px 20px;
+      min-width: 90px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin: 0 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-section .small-btn:hover { 
+      background: #27487a; 
+    }
+
+    .timer-section .big-btn {
+      background: #3968ae;
+      color: #fff;
+      font-size: 1.1em;
+      padding: 12px 24px;
+      min-width: 100px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+      margin: 0 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .timer-section .big-btn:hover { 
+      background: #27487a; 
+    }
+
+    .motivational-quote, #motivationalQuote, #motivationalQuote2, #motivationalQuote3 {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid #3968ae;
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 8px 0 0 0;
+      text-align: center;
+      font-style: italic;
+      font-size: 1em;
+      max-width: 85%;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      display: none;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .confirmation-modal, .sequence-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .confirmation-content, .sequence-content {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      text-align: center;
+      max-width: 500px;
+      margin: 20px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .confirmation-content h3 {
+      margin: 0 0 20px 0;
+      color: #333;
+    }
+
+    .confirmation-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .confirmation-buttons button {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 1em;
+    }
+
+    .confirmation-buttons .yes-btn {
+      background: #3968ae;
+      color: white;
+    }
+
+    .confirmation-buttons .yes-btn:hover { 
+      background: #27487a; 
+    }
+
+    .confirmation-buttons .no-btn {
+      background: #ccc;
+      color: #333;
+    }
+
+    .confirmation-buttons .no-btn:hover { 
+      background: #bbb; 
+    }
+
+    .sequence-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 15px;
+      margin: 20px 0;
+    }
+
+    .sequence-option {
+      background: #f8f8f8;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .sequence-option:hover {
+      border-color: #3968ae;
+      background: #f0f8ff;
+    }
+
+    .sequence-option.selected {
+      border-color: #3968ae;
+      background: #e3f2fd;
+    }
+
+    .sequence-option .final-emoji {
+      font-size: 3em;
+      display: block;
+      margin-bottom: 8px;
+      line-height: 1;
+    }
+
+    .sequence-option .sequence-name {
+      font-size: 0.9em;
+      color: #666;
+      font-weight: bold;
+    }
+
+    .negative-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 20px 30px;
+      border-radius: 10px;
+      font-size: 1.2em;
+      text-align: center;
+      z-index: 2000;
+      display: none;
+    }
+
+    .overlay-blocker {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 1999;
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .timer-section {
+        padding-top: 15px;
+      }
+      .back-btn {
+        top: 15px;
+        left: 15px;
+        font-size: 0.9em;
+        padding: 5px 12px;
+      }
+      .timer-container {
+        padding: 50px 0 5px 0;
+      }
+      .svg-container {
+        width: 85vw;
+        height: 85vw;
+        min-width: 200px;
+        min-height: 200px;
+        max-width: 350px;
+        max-height: 350px;
+        margin: 0 auto 2px auto;
+      }
+      .plant-emoji {
+        font-size: 5em;
+      }
+      #time, #time2, #time3 {
+        font-size: 2em;
+        margin: 1px 0 1px 0;
+      }
+      .timer-section .big-btn {
+        font-size: 0.95em;
+        padding: 8px 16px;
+        min-width: 80px;
+        margin: 1px 5px;
+      }
+      .time-selector-handle {
+        width: 25px;
+        height: 25px;
+        font-size: 1.2em;
+        margin-left: -12.5px;
+        margin-top: -12.5px;
+      }
+      .controls {
+        margin: 1px 0 0 0;
+      }
+      .time-display {
+        margin: 1px 0;
+        font-size: 1.8em;
+      }
+      h2 {
+        font-size: 1.8em;
+        margin: 6px 0 2px;
+      }
+    }
+
+    /* ===== ESTILOS DEL HORARIO ===== */
+    .schedule-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .schedule-container h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+
+    .form-container {
+      max-width: 700px;
+      margin: 1.5rem auto 2rem;
+      background: #fff;
+      padding: 1.5rem 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: box-shadow 0.3s ease;
+    }
+
+    .form-container:hover {
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+    }
+
+    .form-flex-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0;
+    }
+
+    .form-row label {
+      min-width: 80px;
+      color: #333;
+      font-weight: 500;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .form-row input,
+    .form-row select {
+      padding: 0.6rem 0.8rem;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      border: 2px solid #e1e5e9;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #fff;
+    }
+
+    .form-row input:focus,
+    .form-row select:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .form-row input[type="time"] {
+      width: 120px;
+    }
+
+    .form-row input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .form-row select {
+      width: 140px;
+    }
+
+    .color-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 0.8rem;
+    }
+
+    .color-row label {
+      margin-bottom: 0.3rem;
+      font-weight: 500;
+    }
+
+    .color-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.2rem;
+      max-width: 280px;
+    }
+
+    .color-suggestion {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 50%;
+      border: 3px solid #e1e5e9;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .color-suggestion:hover {
+      transform: scale(1.1);
+      border-color: #007bff;
+    }
+
+    .color-suggestion.selected {
+      border-color: #007bff;
+      box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.3);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .form-actions button {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      padding: 0.7rem 1.5rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      min-width: 100px;
+    }
+
+    .form-actions button:hover {
+      background: #0056b3;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .form-actions .cancelar-btn {
+      background: #6c757d;
+    }
+
+    .form-actions .cancelar-btn:hover {
+      background: #545b62;
+    }
+
+    #toggle-form-btn {
+      display: block;
+      margin: 0 auto 1rem;
+      padding: 0.8rem 1.5rem;
+      font-size: 1rem;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-weight: 500;
+      box-shadow: 0 4px 8px rgba(0, 123, 255, 0.3);
+    }
+
+    #toggle-form-btn:hover {
+      background: linear-gradient(135deg, #0056b3, #004085);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 123, 255, 0.4);
+    }
+
+    .table-container {
+      max-width: 100%;
+      margin: 0 auto;
+      background: transparent;
+      border-radius: 12px;
+      position: relative;
+    }
+
+    .horario-table-responsive {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      background: #fff;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border-radius: 12px;
+      scrollbar-width: thin;
+      scrollbar-color: #007bff #f0f0f0;
+      touch-action: pan-x;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .horario-table-responsive::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .horario-table-responsive::-webkit-scrollbar-track {
+      background: #f0f0f0;
+      border-radius: 4px;
+    }
+
+    .horario-table-responsive::-webkit-scrollbar-thumb {
+      background: #007bff;
+      border-radius: 4px;
+    }
+
+    .horario-table-responsive::-webkit-scrollbar-thumb:hover {
+      background: #0056b3;
+    }
+
+    .horario-table-responsive table {
+      border-collapse: collapse;
+      margin: 0;
+      background: #fff;
+      min-width: 600px;
+      transition: all 0.3s ease;
+    }
+
+    .horario-table-responsive th, 
+    .horario-table-responsive td {
+      border: 1px solid #e1e5e9;
+      padding: 0.8rem 0.6rem;
+      text-align: center;
+      min-width: 120px;
+      position: relative;
+      white-space: nowrap;
+    }
+
+    .horario-table-responsive th {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .horario-table-responsive th.day-col {
+      background: linear-gradient(135deg, #007bff, #0056b3) !important;
+    }
+
+    .horario-table-responsive .hour-col, 
+    .horario-table-responsive th.hour-col {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      color: #fff;
+      font-weight: 600;
+      min-width: 130px;
+      width: 130px;
+      max-width: 150px;
+      white-space: nowrap;
+    }
+
+    .horario-table-responsive .hour-cell-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 100px;
+      font-size: 0.95rem;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .horario-table-responsive .class-block {
+      color: #000 !important;
+      border-radius: 10px;
+      padding: 0.5rem 0.4rem;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 3rem;
+      position: relative;
+      z-index: 1;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+      background-clip: padding-box;
+      border: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .horario-table-responsive .class-block:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    .horario-table-responsive .class-block .noti-dot {
+      position: absolute;
+      top: 6px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      background: #dc3545;
+      border-radius: 50%;
+      z-index: 2;
+      display: block;
+      pointer-events: none;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .bubble-actions {
+      position: absolute;
+      right: -8px;
+      top: -70px;
+      z-index: 10001;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      padding: 0.6rem 0.8rem;
+      border: 2px solid #007bff;
+      min-width: 120px;
+      animation: bubbleIn 0.2s ease-out;
+      pointer-events: auto;
+    }
+
+    .bubble-actions.first-row {
+      top: auto !important;
+      bottom: -70px !important;
+      right: -8px !important;
+    }
+
+    .bubble-actions.first-row .bubble-triangle {
+      bottom: auto !important;
+      top: -18px !important;
+      border-top: none !important;
+      border-bottom: 18px solid #fff !important;
+    }
+
+    @keyframes bubbleIn {
+      from { 
+        opacity: 0; 
+        transform: scale(0.8) translate(15px, -15px);
+      }
+      to { 
+        opacity: 1; 
+        transform: scale(1) translate(0,0);
+      }
+    }
+
+    .bubble-actions button {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      padding: 0.4rem 0.8rem;
+      margin-bottom: 0.4rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      pointer-events: auto;
+    }
+
+    .bubble-actions button:last-child {
+      margin-bottom: 0;
+    }
+
+    .bubble-actions button:hover {
+      background: #0056b3;
+      transform: translateX(2px);
+    }
+
+    .bubble-triangle {
+      position: absolute;
+      right: 15px;
+      bottom: -18px;
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 0 solid transparent;
+      border-top: 18px solid #fff;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #6c757d;
+      font-size: 1.1rem;
+      margin-top: 2rem;
+      font-style: italic;
+    }
+
+    /* Modal de pendientes */
+    .modal-pendientes-bg {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.4);
+      z-index: 10010;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.3s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-pendientes {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
+      padding: 2rem 1.5rem 1.5rem;
+      min-width: 350px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: modalIn 0.3s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { 
+        opacity: 0; 
+        transform: scale(0.9) translateY(-20px);
+      }
+      to { 
+        opacity: 1; 
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .modal-pendientes h2 {
+      margin: 0 0 1.5rem 0;
+      font-size: 1.4rem;
+      color: #007bff;
+      text-align: center;
+      font-weight: 600;
+    }
+
+    .close-modal-btn {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: #f8f9fa;
+      color: #6c757d;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      z-index: 1;
+    }
+
+    .close-modal-btn:hover {
+      background: #e9ecef;
+      color: #495057;
+      transform: scale(1.1);
+    }
+
+    .pendientes-list {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 1.5rem 0;
+      max-width: 500px;
+    }
+
+    .pendiente-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8f9fa;
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      margin-bottom: 0.8rem;
+      border-left: 4px solid #007bff;
+      transition: all 0.2s ease;
+      opacity: 1;
+    }
+
+    .pendiente-item:hover {
+      background: #e9ecef;
+      transform: translateX(2px);
+    }
+
+    .pendiente-item.completado {
+      text-decoration: line-through;
+      opacity: 0.6;
+      background: #e9ecef;
+      border-left-color: #28a745;
+    }
+
+    .pendiente-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .pendiente-fecha {
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+
+    .pendiente-actions {
+      display: flex;
+      gap: 0.4rem;
+      margin-left: 0.8rem;
+    }
+
+    .pendiente-actions button {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      padding: 0.3rem 0.7rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pendiente-actions button:hover {
+      background: #0056b3;
+      transform: scale(1.05);
+    }
+
+    .pendiente-actions .eliminar-btn {
+      background: #dc3545;
+    }
+
+    .pendiente-actions .eliminar-btn:hover {
+      background: #c82333;
+    }
+
+    .form-pendiente {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      align-items: stretch;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-pendiente label {
+      font-size: 0.95rem;
+      color: #333;
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+    }
+
+    .form-pendiente input {
+      padding: 0.6rem 0.8rem;
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      transition: border-color 0.2s;
+    }
+
+    .form-pendiente input:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .pendientes-empty {
+      text-align: center;
+      color: #6c757d;
+      font-size: 1.05rem;
+      margin: 1.5rem 0 0.8rem 0;
+      font-style: italic;
+    }
+
+    @media (max-width: 900px) {
+      .form-container {
+        min-width: 500px;
+      }
+      
+      .horario-table-responsive table {
+        min-width: 500px;
+      }
+      
+      .horario-table-responsive th, 
+      .horario-table-responsive td {
+        min-width: 90px;
+        font-size: 0.9rem;
+      }
+      
+      .color-suggestions {
+        max-width: 200px;
+      }
+      
+      .horario-table-responsive th.hour-col, 
+      .horario-table-responsive .hour-col {
+        min-width: 120px;
+        width: 120px;
+        max-width: 130px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .horario-table-responsive table {
+        min-width: 500px;
+      }
+      
+      .horario-table-responsive th, 
+      .horario-table-responsive td {
+        padding: 0.6rem 0.4rem;
+        font-size: 0.85rem;
+        min-width: 80px;
+      }
+      
+      .horario-table-responsive .class-block {
+        padding: 0.4rem 0.3rem;
+        font-size: 0.8rem;
+        min-height: 2.5rem;
+      }
+      
+      .horario-table-responsive .hour-col, 
+      .horario-table-responsive th.hour-col {
+        min-width: 100px;
+        width: 100px;
+        max-width: 110px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .form-container {
+        min-width: 380px;
+        font-size: 0.85rem;
+      }
+      
+      .horario-table-responsive table {
+        min-width: 450px;
+      }
+      
+      .horario-table-responsive th, 
+      .horario-table-responsive td {
+        min-width: 70px;
+        font-size: 0.8rem;
+        padding: 0.5rem 0.3rem;
+      }
+      
+      .color-suggestions {
+        max-width: 140px;
+      }
+      
+      .horario-table-responsive th.hour-col, 
+      .horario-table-responsive .hour-col {
+        min-width: 90px;
+        width: 90px;
+        max-width: 100px;
+      }
+      
+      .form-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.3rem;
+      }
+      
+      .form-row label {
+        min-width: auto;
+        margin-bottom: 0.2rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .horario-table-responsive {
+        transform: scale(0.95);
+        transform-origin: top left;
+        width: 105.26%;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .horario-table-responsive {
+        transform: scale(0.9);
+        width: 111.11%;
+      }
+    }
+
+    /* ===== ESTILOS DEL CHECKLIST DE PENDIENTES ===== */
+    .tasks-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .tasks-container h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    .tasks-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .tasks-stats {
+      display: flex;
+      gap: 1.5rem;
+      font-size: 1.1rem;
+      color: #666;
+    }
+
+    .tasks-stats span {
+      font-weight: 600;
+      color: #007bff;
+    }
+
+    .add-task-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 2rem;
+      font-weight: 300;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    }
+
+    .add-task-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+    }
+
+    .tasks-form-container {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 2rem;
+      display: none;
+    }
+
+    .tasks-form-container.show {
+      display: block;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .task-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group:first-child {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 0.8rem;
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .form-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      padding: 0.8rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: #007bff;
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: #0056b3;
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background: #545b62;
+    }
+
+    .tasks-list-container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .tasks-filters {
+      display: flex;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e1e5e9;
+    }
+
+    .filter-btn {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #666;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      background: #e9ecef;
+      color: #333;
+    }
+
+    .filter-btn.active {
+      background: #007bff;
+      color: #fff;
+    }
+
+    .tasks-list {
+      max-height: 500px;
+      overflow-y: auto;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      padding: 1.5rem;
+      border-bottom: 1px solid #f0f0f0;
+      transition: all 0.2s ease;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .task-item:hover {
+      background: #f8f9fa;
+    }
+
+    .task-item.completed {
+      opacity: 0.6;
+      background: #f8f9fa;
+    }
+
+    .task-item.completed .task-content {
+      text-decoration: line-through;
+    }
+
+    .task-checkbox {
+      width: 24px;
+      height: 24px;
+      border: 2px solid #007bff;
+      border-radius: 50%;
+      margin-right: 1rem;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .task-checkbox.checked {
+      background: #007bff;
+    }
+
+    .task-checkbox.checked::after {
+      content: '✓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      color: #fff;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .task-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .task-name {
+      font-size: 1.1rem;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .task-details {
+      display: flex;
+      gap: 1rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .task-priority {
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .task-priority.alta {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .task-priority.media {
+      background: #fff3e0;
+      color: #ef6c00;
+    }
+
+    .task-priority.baja {
+      background: #e8f5e8;
+      color: #2e7d32;
+    }
+
+    .task-date {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-left: 1rem;
+    }
+
+    .task-action-btn {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      font-size: 1rem;
+    }
+
+    .task-action-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .edit-btn {
+      background: #007bff;
+      color: #fff;
+    }
+
+    .edit-btn:hover {
+      background: #0056b3;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: #fff;
+    }
+
+    .delete-btn:hover {
+      background: #c82333;
+    }
+
+    .empty-tasks {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: #666;
+    }
+
+    .empty-tasks p:first-child {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-tasks p:last-child {
+      font-size: 1rem;
+      color: #999;
+    }
+
+    .undo-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: #333;
+      color: #fff;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+    }
+
+    .undo-container.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .undo-message {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .undo-btn {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.2s ease;
+    }
+
+    .undo-btn:hover {
+      background: #0056b3;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .tasks-container {
+        padding: 1rem;
+      }
+      
+      .task-form {
+        grid-template-columns: 1fr;
+      }
+      
+      .form-group:first-child {
+        grid-column: 1;
+      }
+      
+      .form-actions {
+        grid-column: 1;
+        flex-direction: column;
+      }
+      
+      .tasks-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+      
+      .tasks-stats {
+        justify-content: center;
+      }
+      
+      .task-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+      }
+      
+      .task-actions {
+        margin-left: 0;
+        align-self: flex-end;
+      }
+      
+      .undo-container {
+        bottom: 1rem;
+        right: 1rem;
+        left: 1rem;
+      }
+    }
+
+    /* ===== ESTILOS DEL SISTEMA DE NOTAS ===== */
+    .notes-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .notes-container h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      gap: 1rem;
+    }
+
+    .new-note-btn {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      color: #fff;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+    }
+
+    .new-note-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+    }
+
+    .notes-search {
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .notes-search input {
+      width: 100%;
+      padding: 0.8rem 1rem;
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .notes-search input:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .notes-editor-container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 2rem;
+      display: none;
+    }
+
+    .notes-editor-container.show {
+      display: block;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid #e1e5e9;
+      background: #f8f9fa;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .editor-header h2 {
+      margin: 0;
+      color: #333;
+      font-size: 1.3rem;
+    }
+
+    .editor-actions {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .note-form {
+      padding: 2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 1.5rem;
+    }
+
+    .form-group label {
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      padding: 0.8rem;
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+    }
+
+    .details-container {
+      position: relative;
+    }
+
+    .details-container::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: 
+        linear-gradient(#e1e5e9 1px, transparent 1px),
+        linear-gradient(90deg, #e1e5e9 1px, transparent 1px);
+      background-size: 100% 24px, 40px 100%;
+      pointer-events: none;
+      border-radius: 8px;
+      z-index: 1;
+    }
+
+    #note-details {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      line-height: 24px;
+      padding-left: 50px;
+      padding-top: 8px;
+    }
+
+    .notes-list-container {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .notes-filters {
+      display: flex;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e1e5e9;
+    }
+
+    .notes-filters .filter-btn {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: 500;
+      color: #666;
+      transition: all 0.2s ease;
+    }
+
+    .notes-filters .filter-btn:hover {
+      background: #e9ecef;
+      color: #333;
+    }
+
+    .notes-filters .filter-btn.active {
+      background: #007bff;
+      color: #fff;
+    }
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+      padding: 2rem;
+    }
+
+    .note-card {
+      background: #fff;
+      border: 2px solid #e1e5e9;
+      border-radius: 12px;
+      padding: 1.5rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .note-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      border-color: #007bff;
+    }
+
+    .note-card.favorite {
+      border-color: #ffc107;
+      background: linear-gradient(135deg, #fff9c4, #fff);
+    }
+
+    .note-card.favorite::before {
+      content: '⭐';
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      font-size: 1.2rem;
+    }
+
+    .note-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+
+    .note-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #333;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .note-actions {
+      display: flex;
+      gap: 0.5rem;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .note-card:hover .note-actions {
+      opacity: 1;
+    }
+
+    .note-action-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+      font-size: 0.9rem;
+    }
+
+    .note-action-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .favorite-btn {
+      background: #ffc107;
+      color: #333;
+    }
+
+    .favorite-btn:hover {
+      background: #ffb300;
+    }
+
+    .edit-btn {
+      background: #007bff;
+      color: #fff;
+    }
+
+    .edit-btn:hover {
+      background: #0056b3;
+    }
+
+    .delete-btn {
+      background: #dc3545;
+      color: #fff;
+    }
+
+    .delete-btn:hover {
+      background: #c82333;
+    }
+
+    .export-btn {
+      background: #28a745;
+      color: #fff;
+    }
+
+    .export-btn:hover {
+      background: #218838;
+    }
+
+    .note-meta {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .note-subject {
+      background: #e3f2fd;
+      color: #1976d2;
+      padding: 0.2rem 0.6rem;
+      border-radius: 12px;
+      font-weight: 500;
+    }
+
+    .note-date {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .note-content {
+      margin-bottom: 1rem;
+    }
+
+    .note-keypoints {
+      background: #f8f9fa;
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .note-summary {
+      background: #fff3e0;
+      padding: 1rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      line-height: 1.5;
+      font-style: italic;
+      white-space: pre-line;
+    }
+
+    .note-preview {
+      color: #666;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty-notes {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: #666;
+    }
+
+    .empty-notes p:first-child {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-notes p:last-child {
+      font-size: 1rem;
+      color: #999;
+    }
+
+    .notification {
+      position: fixed;
+      top: 2rem;
+      right: 2rem;
+      background: #333;
+      color: #fff;
+      padding: 1rem 1.5rem;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      transform: translateX(100%);
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      max-width: 300px;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .notification.success {
+      background: #28a745;
+    }
+
+    .notification.error {
+      background: #dc3545;
+    }
+
+    @media (max-width: 768px) {
+      .notes-container {
+        padding: 1rem;
+      }
+      
+      .notes-header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .notes-search {
+        max-width: none;
+      }
+      
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .editor-header {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+      }
+      
+      .editor-actions {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .notes-grid {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+      
+      .note-actions {
+        opacity: 1;
+      }
+      
+      .notification {
+        top: 1rem;
+        right: 1rem;
+        left: 1rem;
+        max-width: none;
+      }
+    }
+
+    /* ===== ESTILOS DEL DIARIO DE LOGROS ===== */
+    .achievements-container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .achievements-container h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+
+    .achievements-header {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      padding: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .month-navigation {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .nav-btn {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nav-btn:hover {
+      background: #0056b3;
+      transform: scale(1.1);
+    }
+
+    .nav-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .month-navigation h2 {
+      margin: 0;
+      color: #333;
+      font-size: 1.5rem;
+      font-weight: 600;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .achievements-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .stat-item span {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #007bff;
+    }
+
+    .stat-item label {
+      font-size: 0.9rem;
+      color: #666;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    .achievements-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .achievement-day {
+      aspect-ratio: 1;
+      background: #f8f9fa;
+      border: 2px solid #e1e5e9;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+      font-size: 1.5rem;
+    }
+
+    .achievement-day:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .achievement-day.has-sessions {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      border-color: #007bff;
+      color: #fff;
+    }
+
+    .achievement-day.has-sessions:hover {
+      background: linear-gradient(135deg, #0056b3, #004085);
+    }
+
+    .achievement-day.multiple-sessions {
+      background: linear-gradient(135deg, #28a745, #218838);
+      border-color: #28a745;
+    }
+
+    .achievement-day.multiple-sessions:hover {
+      background: linear-gradient(135deg, #218838, #1e7e34);
+    }
+
+    .achievement-day.long-session {
+      background: linear-gradient(135deg, #ffc107, #e0a800);
+      border-color: #ffc107;
+      color: #333;
+    }
+
+    .achievement-day.long-session:hover {
+      background: linear-gradient(135deg, #e0a800, #d39e00);
+    }
+
+    .achievement-day.legendary {
+      background: linear-gradient(135deg, #dc3545, #c82333);
+      border-color: #dc3545;
+      animation: pulse 2s infinite;
+    }
+
+    .achievement-day.legendary:hover {
+      background: linear-gradient(135deg, #c82333, #bd2130);
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .achievement-day .session-count {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: rgba(255,255,255,0.9);
+      color: #333;
+      font-size: 0.7rem;
+      padding: 1px 4px;
+      border-radius: 8px;
+      font-weight: 600;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .achievement-day.has-sessions .session-count,
+    .achievement-day.multiple-sessions .session-count,
+    .achievement-day.long-session .session-count,
+    .achievement-day.legendary .session-count {
+      background: rgba(0,0,0,0.2);
+      color: #fff;
+    }
+
+    .empty-achievements {
+      text-align: center;
+      padding: 3rem 2rem;
+      color: #666;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+
+    .empty-achievements p:first-child {
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-achievements p:last-child {
+      font-size: 1rem;
+      color: #999;
+    }
+
+    .achievements-info {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      padding: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    .achievements-info p {
+      margin: 0.5rem 0;
+      font-size: 0.95rem;
+      color: #666;
+    }
+
+    .delete-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .delete-modal.show {
+      display: flex;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .delete-content {
+      background: #fff;
+      border-radius: 12px;
+      padding: 2rem;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    .delete-content h3 {
+      margin: 0 0 1rem 0;
+      color: #dc3545;
+      font-size: 1.3rem;
+    }
+
+    .delete-content p {
+      margin: 0.5rem 0;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .delete-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin-top: 1.5rem;
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      color: #fff;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-danger:hover {
+      background: #c82333;
+      transform: translateY(-1px);
+    }
+
+    .tooltip {
+      position: absolute;
+      background: #333;
+      color: #fff;
+      padding: 0.5rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      z-index: 1000;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      transform: translateY(-10px);
+    }
+
+    .tooltip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 5px solid transparent;
+      border-top-color: #333;
+    }
+
+    @media (max-width: 768px) {
+      .achievements-container {
+        padding: 1rem;
+      }
+      
+      .month-navigation {
+        gap: 1rem;
+      }
+      
+      .month-navigation h2 {
+        font-size: 1.2rem;
+        min-width: 150px;
+      }
+      
+      .achievements-stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+      
+      .stat-item span {
+        font-size: 1.5rem;
+      }
+      
+      .achievements-grid {
+        grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+        gap: 0.3rem;
+      }
+      
+      .achievement-day {
+        font-size: 1.2rem;
+      }
+      
+      .delete-content {
+        margin: 1rem;
+        padding: 1.5rem;
+      }
+      
+      .delete-actions {
+        flex-direction: column;
+      }
+    }
+
+    /* ===== ESTILOS DE LAS FLASHCARDS MUSICALES ===== */
+    .flashcards-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .flashcards-container h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .flashcards-subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+    }
+
+    .flashcards-controls {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .control-btn {
+      background: linear-gradient(135deg, #007bff, #0056b3);
+      color: #fff;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .control-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+    }
+
+    .flashcards-progress {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 8px;
+      background: #e1e5e9;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #007bff, #0056b3);
+      border-radius: 4px;
+      transition: width 0.3s ease;
+      width: 10%;
+    }
+
+    .progress-text {
+      font-weight: 600;
+      color: #333;
+      min-width: 60px;
+      text-align: center;
+    }
+
+    .flashcards-viewer {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .flashcard {
+      width: 100%;
+      max-width: 500px;
+      height: 300px;
+      perspective: 1000px;
+      cursor: pointer;
+    }
+
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      text-align: center;
+      transition: transform 0.8s;
+      transform-style: preserve-3d;
+    }
+
+    .flashcard.flipped .flashcard-inner {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-front,
+    .flashcard-back {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      color: #fff;
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-content {
+      width: 100%;
+    }
+
+    .flashcard-content h2 {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .flashcard-content h3 {
+      font-size: 1.5rem;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+
+    .flashcard-content p {
+      font-size: 1.1rem;
+      line-height: 1.6;
+      margin: 0;
+    }
+
+    .flashcards-navigation {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .flashcards-navigation .nav-btn {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .flashcards-navigation .nav-btn:hover:not(:disabled) {
+      background: #0056b3;
+      transform: translateY(-1px);
+    }
+
+    .flashcards-navigation .nav-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .flashcards-info {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .flashcards-info p {
+      margin: 0.5rem 0;
+      font-size: 0.95rem;
+      color: #666;
+    }
+
+    @media (max-width: 768px) {
+      .flashcards-container {
+        padding: 1rem;
+      }
+      
+      .flashcard {
+        height: 250px;
+      }
+      
+      .flashcard-content h2 {
+        font-size: 1.5rem;
+      }
+      
+      .flashcard-content p {
+        font-size: 1rem;
+      }
+      
+      .flashcards-navigation {
+        gap: 1rem;
+      }
+      
+      .flashcards-navigation .nav-btn {
+        padding: 0.6rem 1rem;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* ===== ESTILOS DE LOS TIPS DIARIOS ===== */
+    .tips-container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .tips-container h1 {
+      text-align: center;
+      color: #333;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .tips-subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 2rem;
+      font-size: 1.1rem;
+    }
+
+    .tips-navigation {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .tip-nav-btn {
+      background: #007bff;
+      color: #fff;
+      border: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tip-nav-btn:hover {
+      background: #0056b3;
+      transform: scale(1.1);
+    }
+
+    .tip-nav-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .tips-category h2 {
+      margin: 0;
+      color: #333;
+      font-size: 1.5rem;
+      font-weight: 600;
+      min-width: 200px;
+      text-align: center;
+    }
+
+    .tips-content {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    .tip-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 3rem 2rem;
+      max-width: 600px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tip-card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+      animation: float 6s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      33% { transform: translate(30px, -30px) rotate(120deg); }
+      66% { transform: translate(-20px, 20px) rotate(240deg); }
+    }
+
+    .tip-number {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 1.2rem;
+    }
+
+    .tip-text {
+      font-size: 1.3rem;
+      line-height: 1.6;
+      margin: 0;
+      position: relative;
+      z-index: 1;
+      font-weight: 500;
+    }
+
+    .tips-categories {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .category-btn {
+      background: #fff;
+      color: #333;
+      border: 2px solid #e1e5e9;
+      padding: 0.8rem 1.5rem;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .category-btn:hover {
+      border-color: #007bff;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 123, 255, 0.2);
+    }
+
+    .category-btn.active {
+      background: #007bff;
+      color: #fff;
+      border-color: #007bff;
+    }
+
+    .tips-info {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      padding: 1.5rem;
+      text-align: center;
+    }
+
+    .tips-info p {
+      margin: 0.5rem 0;
+      font-size: 0.95rem;
+      color: #666;
+    }
+
+    @media (max-width: 768px) {
+      .tips-container {
+        padding: 1rem;
+      }
+      
+      .tips-navigation {
+        gap: 1rem;
+      }
+      
+      .tips-category h2 {
+        font-size: 1.2rem;
+        min-width: 150px;
+      }
+      
+      .tip-card {
+        padding: 2rem 1.5rem;
+      }
+      
+      .tip-text {
+        font-size: 1.1rem;
+      }
+      
+      .tips-categories {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .category-btn {
+        width: 100%;
+        max-width: 300px;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ===== NAVEGACIÓN PRINCIPAL ===== -->
+  <nav class="nav-container">
+    <div class="nav-content">
+      <a href="#" class="nav-logo">🎓 StudyFlow</a>
+      <ul class="nav-menu">
+        <li class="nav-item">
+          <a href="#" class="nav-link active" data-section="welcome">
+            🏠 Inicio
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="timer">
+            ⏱️ Temporizador
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="schedule">
+            📅 Horario
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="tasks">
+            ✅ Pendientes
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="notes">
+            📝 Notas
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="achievements">
+            🏆 Logros
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="flashcards">
+            🎵 Tips
+          </a>
+        </li>
+        <li class="nav-item">
+          <a href="#" class="nav-link" data-section="daily-tips">
+            💡 Consejos
+          </a>
+        </li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- ===== CONTENEDOR PRINCIPAL ===== -->
+  <div class="main-container">
+    <!-- ===== PANTALLA DE INICIO ===== -->
+    <section id="welcome" class="section active">
+      <div class="welcome-section">
+        <div class="settings-icon" onclick="abrirModal()" role="button" tabindex="0" aria-label="Configurar nombre de usuario">
+          ⚙️
+        </div>
+
+        <div class="welcome-container">
+          <h1 class="welcome-title" id="saludo">¡Hola!</h1>
+          
+          <div class="stats-card">
+            <p id="resumen">Has estudiado este mes: 0h 0m</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== TEMPORIZADOR ===== -->
+    <section id="timer" class="section">
+      <div id="timer-content">
+        <!-- El contenido del temporizador se cargará dinámicamente -->
+      </div>
+    </section>
+
+    <!-- ===== HORARIO ===== -->
+    <section id="schedule" class="section">
+      <div id="schedule-content">
+        <!-- El contenido del horario se cargará dinámicamente -->
+      </div>
+    </section>
+
+    <!-- ===== PENDIENTES ===== -->
+    <section id="tasks" class="section">
+      <div id="tasks-content">
+        <!-- El contenido de pendientes se cargará dinámicamente -->
+      </div>
+    </section>
+
+    <!-- ===== NOTAS ===== -->
+    <section id="notes" class="section">
+      <div id="notes-content">
+        <!-- El contenido de notas se cargará dinámicamente -->
+      </div>
+    </section>
+
+    <!-- ===== LOGROS ===== -->
+    <section id="achievements" class="section">
+      <div id="achievements-content">
+        <!-- El contenido de logros se cargará dinámicamente -->
+      </div>
+    </section>
+
+    <!-- ===== FLASHCARDS ===== -->
+    <section id="flashcards" class="section">
+      <div id="flashcards-content">
+        <!-- El contenido de flashcards se cargará dinámicamente -->
+      </div>
+    </section>
+
+    <!-- ===== CONSEJOS DIARIOS ===== -->
+    <section id="daily-tips" class="section">
+      <div id="daily-tips-content">
+        <!-- El contenido de consejos se cargará dinámicamente -->
+      </div>
+    </section>
+  </div>
+
+  <!-- ===== MODAL DE CONFIGURACIÓN ===== -->
+  <div id="modalNombre" class="modal" role="dialog" aria-labelledby="modalTitle" aria-describedby="modalDescription">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <button class="close-modal" onclick="cerrarModal()" aria-label="Cerrar modal">×</button>
+      
+      <h2 id="modalTitle">¿Cómo te llamas?</h2>
+      <p id="modalDescription">Ingresa tu nombre para personalizar tu experiencia</p>
+      
+      <div class="input-group">
+        <input 
+          type="text" 
+          id="inputNombre" 
+          placeholder="Escribe tu nombre" 
+          autocomplete="off"
+          aria-describedby="errorMessage"
+          maxlength="50"
+        />
+        <div id="errorMessage" class="error-message" role="alert"></div>
+      </div>
+      
+      <div class="success-message" id="successMessage" role="status"></div>
+      
+      <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+        <button class="btn btn-secondary" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn btn-primary" onclick="guardarNombre()" id="btnGuardar">
+          <span id="btnText">Guardar</span>
+          <span id="btnLoading" class="loading" style="display: none;"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== CONFIGURACIÓN GLOBAL =====
+    const CONFIG = {
+      MIN_NAME_LENGTH: 2,
+      MAX_NAME_LENGTH: 50,
+      ANIMATION_DURATION: 300,
+      STORAGE_KEYS: {
+        USER_NAME: "nombreUsuario",
+        SESSIONS: "concentration_sessions"
+      }
+    };
+
+    // ===== FRASES DE BIENVENIDA =====
+    const FRASES_BIENVENIDA = [
+      "¡Hola, {nombre}! Qué gusto verte de nuevo.",
+      "¡Bienvenido, {nombre}! Esperamos que tengas un gran día.",
+      "¡Saludos, {nombre}! Nos alegra tu regreso.",
+      "¡{nombre}, es un placer tenerte aquí!",
+      "¡Qué alegría verte otra vez, {nombre}!",
+      "¡{nombre}, bienvenido a tu espacio de concentración!",
+      "¡Hola de nuevo, {nombre}! ¿Listo para continuar?",
+      "¡{nombre}, nos encanta que estés aquí!",
+      "¡Un gusto saludarte, {nombre}!",
+      "¡{nombre}, gracias por volver!",
+      "¡{nombre}, tu presencia siempre es bienvenida!",
+      "¡Hola, {nombre}! Disfruta tu jornada.",
+      "¡{nombre}, que tengas un excelente día!",
+      "¡Bienvenido de nuevo, {nombre}!",
+      "¡{nombre}, es genial verte por aquí!",
+      "¡Hola {nombre}! ¿Listo para aprender?",
+      "¡Bienvenido de nuevo, {nombre}! 💡",
+      "¡Vamos con toda, {nombre}!",
+      "¡{nombre}, sigue brillando! ✨",
+      "¡Hola {nombre}, tu progreso te espera!",
+      "¡{nombre}, hoy es un gran día para estudiar!",
+      "¡Tú puedes con esto, {nombre}! 💪",
+      "¡A por tus metas, {nombre}!",
+      "¡Qué alegría tenerte de nuevo, {nombre}!",
+      "¡{nombre}, cada día estás más cerca!",
+      "¡Hola {nombre}, vamos a lograrlo juntos!",
+      "¡{nombre}, el conocimiento te llama! 🔔",
+      "¡{nombre}, tus logros te están esperando!",
+      "¡{nombre}, tu constancia vale oro! 🏆",
+    ];
+
+    // ===== NAVEGACIÓN =====
+    function setupNavigation() {
+      const navLinks = document.querySelectorAll('.nav-link');
+      
+      navLinks.forEach(link => {
+        link.addEventListener('click', (e) => {
+          e.preventDefault();
+          
+          // Remover clase active de todos los links
+          navLinks.forEach(l => l.classList.remove('active'));
+          
+          // Agregar clase active al link clickeado
+          link.classList.add('active');
+          
+          // Mostrar sección correspondiente
+          const sectionId = link.getAttribute('data-section');
+          showSection(sectionId);
+        });
+      });
+    }
+
+    function showSection(sectionId) {
+      // Ocultar todas las secciones
+      const sections = document.querySelectorAll('.section');
+      sections.forEach(section => section.classList.remove('active'));
+      
+      // Mostrar sección seleccionada
+      const targetSection = document.getElementById(sectionId);
+      if (targetSection) {
+        targetSection.classList.add('active');
+        loadSectionContent(sectionId);
+      }
+    }
+
+    function loadSectionContent(sectionId) {
+      // Cargar contenido dinámicamente según la sección
+      switch(sectionId) {
+        case 'timer':
+          loadTimerSection();
+          break;
+        case 'schedule':
+          loadScheduleSection();
+          break;
+        case 'tasks':
+          loadTasksSection();
+          break;
+        case 'notes':
+          loadNotesSection();
+          break;
+        case 'achievements':
+          loadAchievementsSection();
+          break;
+        case 'flashcards':
+          loadFlashcardsSection();
+          break;
+        case 'daily-tips':
+          loadDailyTipsSection();
+          break;
+      }
+    }
+
+    // ===== FUNCIONES DE BIENVENIDA =====
+    function mostrarSaludo(nombre) {
+      try {
+        const frases = FRASES_BIENVENIDA;
+        const idx = Math.floor(Math.random() * frases.length);
+        const frase = frases[idx].replace("{nombre}", nombre);
+        document.getElementById('saludo').textContent = frase;
+      } catch (error) {
+        console.error("Error al mostrar saludo:", error);
+        document.getElementById('saludo').textContent = `¡Hola, ${nombre}!`;
+      }
+    }
+
+    function obtenerNombre() {
+      try {
+        return localStorage.getItem(CONFIG.STORAGE_KEYS.USER_NAME) || "";
+      } catch (error) {
+        console.error("Error al obtener nombre:", error);
+        return "";
+      }
+    }
+
+    function formatearTiempo(segundos) {
+      const h = Math.floor(segundos / 3600);
+      const m = Math.floor((segundos % 3600) / 60);
+      return `${h}h ${m}m`;
+    }
+
+    function obtenerResumenMes() {
+      try {
+        let totalSegundos = 0;
+        const sesiones = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEYS.SESSIONS)) || [];
+        const ahora = new Date();
+        const mesActual = ahora.getMonth() + 1;
+        const anioActual = ahora.getFullYear();
+
+        for (const sesion of sesiones) {
+          if (!sesion.date || !sesion.duration) continue;
+          
+          const [anio, mes] = sesion.date.split("-");
+          if (parseInt(anio) === anioActual && parseInt(mes) === mesActual) {
+            totalSegundos += parseInt(sesion.duration) || 0;
+          }
+        }
+
+        document.getElementById('resumen').textContent = `Has estudiado este mes: ${formatearTiempo(totalSegundos)}`;
+      } catch (error) {
+        console.error("Error al obtener resumen mensual:", error);
+        document.getElementById('resumen').textContent = "Error al cargar el resumen";
+      }
+    }
+
+    // ===== FUNCIONES DEL MODAL =====
+    function abrirModal() {
+      try {
+        const nombreActual = obtenerNombre();
+        document.getElementById('inputNombre').value = nombreActual;
+        document.getElementById('modalNombre').classList.add("show");
+        document.getElementById('modalNombre').style.display = "flex";
+        
+        setTimeout(() => {
+          document.getElementById('inputNombre').focus();
+        }, CONFIG.ANIMATION_DURATION);
+      } catch (error) {
+        console.error("Error al abrir modal:", error);
+      }
+    }
+
+    function cerrarModal() {
+      try {
+        document.getElementById('modalNombre').classList.remove("show");
+        setTimeout(() => {
+          document.getElementById('modalNombre').style.display = "none";
+          document.getElementById('inputNombre').value = "";
+        }, CONFIG.ANIMATION_DURATION);
+      } catch (error) {
+        console.error("Error al cerrar modal:", error);
+      }
+    }
+
+    function validarNombre(nombre) {
+      const trimmed = nombre.trim();
+      if (trimmed.length < CONFIG.MIN_NAME_LENGTH) {
+        return { valido: false, mensaje: `El nombre debe tener al menos ${CONFIG.MIN_NAME_LENGTH} caracteres` };
+      }
+      if (trimmed.length > CONFIG.MAX_NAME_LENGTH) {
+        return { valido: false, mensaje: `El nombre no puede exceder ${CONFIG.MAX_NAME_LENGTH} caracteres` };
+      }
+      if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/.test(trimmed)) {
+        return { valido: false, mensaje: "El nombre solo puede contener letras y espacios" };
+      }
+      return { valido: true, nombre: trimmed };
+    }
+
+    async function guardarNombre() {
+      const valor = document.getElementById('inputNombre').value;
+      const validacion = validarNombre(valor);
+
+      if (!validacion.valido) {
+        alert(validacion.mensaje);
+        return;
+      }
+
+      try {
+        localStorage.setItem(CONFIG.STORAGE_KEYS.USER_NAME, validacion.nombre);
+        mostrarSaludo(validacion.nombre);
+        
+        setTimeout(() => {
+          cerrarModal();
+        }, 1000);
+      } catch (error) {
+        console.error("Error al guardar nombre:", error);
+        alert("Error al guardar el nombre. Intenta de nuevo.");
+      }
+    }
+
+    // ===== FUNCIONES DE CARGA DE SECCIONES =====
+    function loadTimerSection() {
+      const content = document.getElementById('timer-content');
+      content.innerHTML = `
+        <div class="timer-section">
+          <div class="mode-selection" id="modeSelection">
+            <h2>Seleccione un modo de concentración</h2>
+            <button onclick="selectMode('pomodoro')">Pomodoro</button>
+            <button onclick="selectMode('timer')">Temporizador</button>
+            <button onclick="selectMode('free')">Sesión libre</button>
+          </div>
+
+          <div class="timer-section" id="pomodoroSection">
+            <button class="back-btn" onclick="showBackConfirmation()">← Regresar</button>
+            <div class="timer-container">
+              <h2>Pomodoro</h2>
+              <div class="svg-container">
+                <svg width="460" height="460" viewBox="0 0 460 460">
+                  <circle cx="230" cy="230" r="150" fill="none" stroke="#ddd" stroke-width="20"/>
+                  <circle cx="230" cy="230" r="150" fill="none" stroke="#3968ae" stroke-width="20" 
+                          stroke-dasharray="942.5" stroke-dashoffset="942.5" id="progressCircle" 
+                          transform="rotate(-90 230 230)"/>
+                </svg>
+                <div class="plant-emoji" onclick="showSequenceModal()">🌱</div>
+              </div>
+              <div id="time">25:00</div>
+              <div class="controls">
+                <button class="big-btn" id="pomodoroBtn" onclick="handleStartStop()">Iniciar</button>
+              </div>
+              <div class="motivational-quote" id="motivationalQuote" style="display: none;"></div>
+            </div>
+          </div>
+
+          <div class="timer-section" id="timerSection">
+            <button class="back-btn" onclick="showBackConfirmation()">← Regresar</button>
+            <div class="timer-container">
+              <h2>Temporizador</h2>
+              <div class="svg-container">
+                <svg width="460" height="460" viewBox="0 0 460 460">
+                  <circle cx="230" cy="230" r="150" fill="none" stroke="#ddd" stroke-width="20"/>
+                  <circle cx="230" cy="230" r="150" fill="none" stroke="#3968ae" stroke-width="20" 
+                          stroke-dasharray="942.5" stroke-dashoffset="942.5" id="progressCircle2" 
+                          transform="rotate(-90 230 230)"/>
+                </svg>
+                <div class="plant-emoji" onclick="showSequenceModal()"></div>
+                <div class="time-selector-handle" id="timeSelectorHandle">🌎</div>
+              </div>
+              <div class="time-display" id="timeDisplay">00:01</div>
+              <div class="controls">
+                <button class="big-btn" id="timerBtn" onclick="handleStartStop()">Iniciar</button>
+              </div>
+              <div class="motivational-quote" id="motivationalQuote2" style="display: none;"></div>
+            </div>
+          </div>
+
+          <div class="timer-section" id="freeSection">
+            <button class="back-btn" onclick="showBackConfirmation()">← Regresar</button>
+            <div class="timer-container">
+              <h2>Sesión libre</h2>
+              <div class="svg-container">
+                <svg width="460" height="460" viewBox="0 0 460 460">
+                  <circle cx="230" cy="230" r="150" fill="none" stroke="#ddd" stroke-width="20"/>
+                  <circle cx="230" cy="230" r="150" fill="none" stroke="#3968ae" stroke-width="20" 
+                          stroke-dasharray="942.5" stroke-dashoffset="942.5" id="progressCircle3" 
+                          transform="rotate(-90 230 230)"/>
+                </svg>
+                <div class="plant-emoji" onclick="showSequenceModal()">🌱</div>
+              </div>
+              <div id="time3">00:00</div>
+              <div class="controls">
+                <button class="big-btn" id="freeBtn" onclick="handleStartStop()">Iniciar</button>
+              </div>
+              <div class="motivational-quote" id="motivationalQuote3" style="display: none;"></div>
+            </div>
+          </div>
+
+          <div class="confirmation-modal" id="confirmationModal">
+            <div class="confirmation-content">
+              <h3 id="confirmationMessage"></h3>
+              <div class="confirmation-buttons">
+                <button class="yes-btn" onclick="confirmAction()">Sí</button>
+                <button class="no-btn" onclick="cancelAction()">No</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sequence-modal" id="sequenceModal">
+            <div class="sequence-content">
+              <h3>Selecciona el objetivo a alcanzar</h3>
+              <div class="sequence-grid" id="sequenceGrid"></div>
+            </div>
+          </div>
+
+          <div class="negative-message" id="negativeMessage"></div>
+          <div class="overlay-blocker" id="overlayBlocker"></div>
+
+          <audio id="alarmSound" src="https://cdn.pixabay.com/audio/2022/07/26/audio_124bfae6c7.mp3" preload="auto"></audio>
+        </div>
+      `;
+      
+      // Inicializar el temporizador después de cargar el contenido
+      setTimeout(() => {
+        initTimer();
+      }, 100);
+    }
+
+    function loadScheduleSection() {
+      const content = document.getElementById('schedule-content');
+      content.innerHTML = `
+        <div class="schedule-container">
+          <h1>Horario de Clases</h1>
+          
+          <button id="toggle-form-btn" aria-label="Mostrar u ocultar formulario">Añadir materia</button>
+          
+          <div class="form-container" id="form-container" style="display: none;">
+            <form id="clase-form" autocomplete="off" novalidate>
+              <div class="form-flex-col">
+                <div class="form-row">
+                  <label for="dia">Día:</label>
+                  <select id="dia" required aria-describedby="dia-error">
+                    <option value="">Seleccionar día</option>
+                    <option value="Lunes">Lunes</option>
+                    <option value="Martes">Martes</option>
+                    <option value="Miércoles">Miércoles</option>
+                    <option value="Jueves">Jueves</option>
+                    <option value="Viernes">Viernes</option>
+                  </select>
+                  <div id="dia-error" class="error-message" role="alert"></div>
+                </div>
+                
+                <div class="form-row">
+                  <label for="materia">Materia:</label>
+                  <input type="text" id="materia" placeholder="Nombre de la materia" required aria-describedby="materia-error" />
+                  <div id="materia-error" class="error-message" role="alert"></div>
+                </div>
+                
+                <div class="form-row">
+                  <label for="hora-inicio">Inicio:</label>
+                  <input type="time" id="hora-inicio" required aria-describedby="hora-inicio-error" />
+                  <div id="hora-inicio-error" class="error-message" role="alert"></div>
+                </div>
+                
+                <div class="form-row">
+                  <label for="hora-fin">Fin:</label>
+                  <input type="time" id="hora-fin" required aria-describedby="hora-fin-error" />
+                  <div id="hora-fin-error" class="error-message" role="alert"></div>
+                </div>
+                
+                <div class="color-row">
+                  <label for="color">Color:</label>
+                  <input type="color" id="color" value="#FFCBCB" aria-label="Seleccionar color" />
+                  <div class="color-suggestions" id="color-suggestions" role="group" aria-label="Colores sugeridos"></div>
+                </div>
+                
+                <div class="form-actions">
+                  <button type="submit" id="agregar-btn">Agregar</button>
+                  <button type="button" class="cancelar-btn" id="cancelar-btn" style="display:none;">Cancelar</button>
+                </div>
+              </div>
+            </form>
+          </div>
+          
+          <div class="table-container" id="table-container">
+            <div class="horario-table-responsive" id="horario-table-responsive">
+              <table id="horario-table" role="table" aria-label="Horario de clases"></table>
+            </div>
+          </div>
+          
+          <div class="empty-msg" id="empty-msg">No hay clases registradas.</div>
+          
+          <div id="bubble-root"></div>
+
+          <!-- Modal de pendientes -->
+          <div id="modal-pendientes-bg" class="modal-pendientes-bg" style="display:none;" role="dialog" aria-label="Gestión de pendientes">
+            <div class="modal-pendientes" id="modal-pendientes">
+              <button class="close-modal-btn" id="close-modal-pendientes" title="Cerrar" aria-label="Cerrar modal">&times;</button>
+              <h2 id="modal-pendientes-titulo">Pendientes</h2>
+              
+              <form class="form-pendiente" id="form-pendiente" novalidate>
+                <div>
+                  <label for="input-pendiente-texto">Pendiente:</label>
+                  <input type="text" id="input-pendiente-texto" placeholder="Nuevo pendiente..." autocomplete="off" required />
+                </div>
+                <div>
+                  <label for="input-pendiente-fecha">Fecha:</label>
+                  <input type="date" id="input-pendiente-fecha" required />
+                </div>
+                <div style="display: flex; gap: 0.8rem;">
+                  <button type="submit" id="btn-agregar-pendiente">Agregar</button>
+                  <button type="button" class="cancelar-btn" id="btn-cancelar-pendiente" style="display:none;">Cancelar</button>
+                </div>
+              </form>
+              
+              <ul class="pendientes-list" id="pendientes-list" role="list"></ul>
+              <div class="pendientes-empty" id="pendientes-empty">No hay pendientes para esta materia.</div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Inicializar el horario después de cargar el contenido
+      setTimeout(() => {
+        initSchedule();
+      }, 100);
+    }
+
+    function loadTasksSection() {
+      const content = document.getElementById('tasks-content');
+      content.innerHTML = `
+        <div class="tasks-container">
+          <h1>Checklist de Pendientes</h1>
+          
+          <div class="tasks-header">
+            <div class="tasks-stats">
+              <span id="total-tasks">0</span> total
+              <span id="completed-tasks">0</span> completadas
+            </div>
+            <button id="add-task-btn" class="add-task-btn">
+              <span>+</span>
+            </button>
+          </div>
+
+          <div class="tasks-form-container" id="tasks-form-container">
+            <form id="task-form" class="task-form">
+              <div class="form-group">
+                <label for="task-name">Tarea:</label>
+                <input 
+                  type="text" 
+                  id="task-name" 
+                  placeholder="¿Qué necesitas hacer?" 
+                  required 
+                  maxlength="100"
+                />
+              </div>
+              
+              <div class="form-group">
+                <label for="task-priority">Prioridad:</label>
+                <select id="task-priority" required>
+                  <option value="">Seleccionar prioridad</option>
+                  <option value="alta">Alta</option>
+                  <option value="media">Media</option>
+                  <option value="baja">Baja</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="task-date">Fecha límite:</label>
+                <input type="date" id="task-date" required />
+              </div>
+              
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">Agregar</button>
+                <button type="button" class="btn-secondary" id="cancel-task-btn">Cancelar</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="tasks-list-container">
+            <div class="tasks-filters">
+              <button class="filter-btn active" data-filter="all">Todas</button>
+              <button class="filter-btn" data-filter="pending">Pendientes</button>
+              <button class="filter-btn" data-filter="completed">Completadas</button>
+            </div>
+            
+            <div class="tasks-list" id="tasks-list">
+              <!-- Las tareas se cargarán dinámicamente -->
+            </div>
+            
+            <div class="empty-tasks" id="empty-tasks">
+              <p>No hay tareas pendientes</p>
+              <p>¡Agrega tu primera tarea!</p>
+            </div>
+          </div>
+
+          <div class="undo-container" id="undo-container">
+            <div class="undo-message">
+              <span>Tarea completada</span>
+              <button id="undo-btn" class="undo-btn">Deshacer</button>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Inicializar el checklist después de cargar el contenido
+      setTimeout(() => {
+        initTasks();
+      }, 100);
+    }
+
+    function loadNotesSection() {
+      const content = document.getElementById('notes-content');
+      content.innerHTML = `
+        <div class="notes-container">
+          <h1>Sistema de Notas</h1>
+          
+          <div class="notes-header">
+            <button id="new-note-btn" class="new-note-btn">
+              <span>+</span> Nueva Nota
+            </button>
+            <div class="notes-search">
+              <input type="text" id="search-notes" placeholder="Buscar notas..." />
+            </div>
+          </div>
+
+          <div class="notes-editor-container" id="notes-editor-container">
+            <div class="editor-header">
+              <h2 id="editor-title">Nueva Nota</h2>
+              <div class="editor-actions">
+                <button id="save-note-btn" class="btn-primary">💾 Guardar</button>
+                <button id="cancel-note-btn" class="btn-secondary">❌ Cancelar</button>
+              </div>
+            </div>
+            
+            <form id="note-form" class="note-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="note-subject">Materia:</label>
+                  <input type="text" id="note-subject" placeholder="Ej: Matemáticas" maxlength="50" />
+                </div>
+                <div class="form-group">
+                  <label for="note-date">Fecha:</label>
+                  <input type="date" id="note-date" />
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="note-title">Título:</label>
+                <input type="text" id="note-title" placeholder="Título de la nota" maxlength="100" required />
+              </div>
+              
+              <div class="form-group">
+                <label for="note-keypoints">Puntos Clave:</label>
+                <textarea id="note-keypoints" placeholder="• Punto clave 1&#10;• Punto clave 2&#10;• Punto clave 3" rows="4"></textarea>
+              </div>
+              
+              <div class="form-group">
+                <label for="note-details">Notas Detalladas:</label>
+                <div class="details-container">
+                  <textarea id="note-details" placeholder="Escribe aquí tus notas detalladas..." rows="12"></textarea>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label for="note-summary">Resumen:</label>
+                <textarea id="note-summary" placeholder="Resumen de lo más importante..." rows="3"></textarea>
+              </div>
+            </form>
+          </div>
+
+          <div class="notes-list-container">
+            <div class="notes-filters">
+              <button class="filter-btn active" data-filter="all">Todas</button>
+              <button class="filter-btn" data-filter="recent">Recientes</button>
+              <button class="filter-btn" data-filter="favorites">Favoritas</button>
+            </div>
+            
+            <div class="notes-grid" id="notes-grid">
+              <!-- Las notas se cargarán dinámicamente -->
+            </div>
+            
+            <div class="empty-notes" id="empty-notes">
+              <p>No hay notas guardadas</p>
+              <p>¡Crea tu primera nota!</p>
+            </div>
+          </div>
+
+          <div class="notification" id="notification"></div>
+        </div>
+      `;
+      
+      // Inicializar el sistema de notas después de cargar el contenido
+      setTimeout(() => {
+        initNotes();
+      }, 100);
+    }
+
+    function loadAchievementsSection() {
+      const content = document.getElementById('achievements-content');
+      content.innerHTML = `
+        <div class="achievements-container">
+          <h1>Diario de Logros</h1>
+          
+          <div class="achievements-header">
+            <div class="month-navigation">
+              <button id="prev-month-btn" class="nav-btn">◀</button>
+              <h2 id="current-month">Diciembre 2024</h2>
+              <button id="next-month-btn" class="nav-btn">▶</button>
+            </div>
+            <div class="achievements-stats">
+              <div class="stat-item">
+                <span id="total-sessions">0</span>
+                <label>Sesiones</label>
+              </div>
+              <div class="stat-item">
+                <span id="total-time">0h 0m</span>
+                <label>Tiempo Total</label>
+              </div>
+              <div class="stat-item">
+                <span id="avg-session">0m</span>
+                <label>Promedio</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="achievements-grid" id="achievements-grid">
+            <!-- Los logros se cargarán dinámicamente -->
+          </div>
+
+          <div class="empty-achievements" id="empty-achievements">
+            <p>No hay sesiones registradas este mes</p>
+            <p>¡Comienza a estudiar para ver tus logros!</p>
+          </div>
+
+          <div class="achievements-info">
+            <p>💡 <strong>Consejo:</strong> Haz clic en cualquier sesión para ver más detalles</p>
+            <p>🗑️ <strong>Secreto:</strong> Haz clic 10 veces en el primer elemento para eliminar todos los datos del mes</p>
+          </div>
+
+          <!-- Modal de confirmación para eliminar datos -->
+          <div id="delete-modal" class="delete-modal">
+            <div class="delete-content">
+              <h3>⚠️ Confirmar Eliminación</h3>
+              <p>¿Estás seguro de que quieres eliminar todos los datos de <span id="delete-month"></span>?</p>
+              <p><strong>Esta acción no se puede deshacer.</strong></p>
+              <div class="delete-actions">
+                <button id="confirm-delete-btn" class="btn-danger">Eliminar Todo</button>
+                <button id="cancel-delete-btn" class="btn-secondary">Cancelar</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      // Inicializar el diario de logros después de cargar el contenido
+      setTimeout(() => {
+        initAchievements();
+      }, 100);
+    }
+
+    function loadFlashcardsSection() {
+      const content = document.getElementById('flashcards-content');
+      content.innerHTML = `
+        <div class="flashcards-container">
+          <h1>Flashcards Musicales</h1>
+          <p class="flashcards-subtitle">Tips de lectura musical para músicos</p>
+          
+          <div class="flashcards-controls">
+            <button id="shuffle-btn" class="control-btn">
+              🔀 Mezclar
+            </button>
+            <button id="reset-btn" class="control-btn">
+              🔄 Reiniciar
+            </button>
+          </div>
+
+          <div class="flashcards-progress">
+            <div class="progress-bar">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <span class="progress-text" id="progress-text">1 / 10</span>
+          </div>
+
+          <div class="flashcards-viewer">
+            <div class="flashcard" id="flashcard">
+              <div class="flashcard-inner">
+                <div class="flashcard-front">
+                  <div class="flashcard-content">
+                    <h2 id="flashcard-title">Cargando...</h2>
+                    <p id="flashcard-tip">Cargando contenido...</p>
+                  </div>
+                </div>
+                <div class="flashcard-back">
+                  <div class="flashcard-content">
+                    <h3>💡 Explicación</h3>
+                    <p id="flashcard-explanation">Cargando explicación...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flashcards-navigation">
+            <button id="prev-btn" class="nav-btn" disabled>
+              ◀ Anterior
+            </button>
+            <button id="next-btn" class="nav-btn">
+              Siguiente ▶
+            </button>
+          </div>
+
+          <div class="flashcards-info">
+            <p>💡 <strong>Consejo:</strong> Haz clic en la tarjeta para ver la explicación</p>
+            <p>⌨️ <strong>Navegación:</strong> Usa las flechas del teclado para navegar</p>
+          </div>
+        </div>
+      `;
+      
+      // Inicializar las flashcards después de cargar el contenido
+      setTimeout(() => {
+        initFlashcards();
+      }, 100);
+    }
+
+    function loadDailyTipsSection() {
+      const content = document.getElementById('daily-tips-content');
+      content.innerHTML = `
+        <div class="tips-container">
+          <h1>Tips Diarios de Estudio</h1>
+          <p class="tips-subtitle">Consejos personalizados según el día del mes</p>
+          
+          <div class="tips-navigation">
+            <button id="prev-tip-btn" class="tip-nav-btn">◀</button>
+            <div class="tips-category">
+              <h2 id="current-category">Antes del Estudio</h2>
+            </div>
+            <button id="next-tip-btn" class="tip-nav-btn">▶</button>
+          </div>
+
+          <div class="tips-content">
+            <div class="tip-card" id="tip-card">
+              <div class="tip-number" id="tip-number">1</div>
+              <div class="tip-text" id="tip-text">
+                Cargando consejo...
+              </div>
+            </div>
+          </div>
+
+          <div class="tips-categories">
+            <button class="category-btn active" data-category="before">
+              📚 Antes del Estudio
+            </button>
+            <button class="category-btn" data-category="during">
+              ⏱️ Durante el Estudio
+            </button>
+            <button class="category-btn" data-category="exam">
+              📝 Día de Examen
+            </button>
+          </div>
+
+          <div class="tips-info">
+            <p>💡 <strong>Consejo:</strong> Los tips cambian automáticamente según el día del mes</p>
+            <p>🔄 <strong>Navegación:</strong> Usa los botones para cambiar entre categorías</p>
+          </div>
+        </div>
+      `;
+      
+      // Inicializar los tips diarios después de cargar el contenido
+      setTimeout(() => {
+        initDailyTips();
+      }, 100);
+    }
+
+    // ===== INICIALIZACIÓN =====
+    function inicializar() {
+      setupNavigation();
+      
+      const nombre = obtenerNombre();
+      if (!nombre) {
+        setTimeout(() => {
+          abrirModal();
+        }, 500);
+      } else {
+        mostrarSaludo(nombre);
+      }
+      
+      obtenerResumenMes();
+    }
+
+    // ===== EVENT LISTENERS =====
+    document.addEventListener('DOMContentLoaded', inicializar);
+
+    // Cerrar modal al hacer clic fuera
+    document.getElementById('modalNombre').addEventListener("click", (e) => {
+      if (e.target === document.getElementById('modalNombre')) {
+        cerrarModal();
+      }
+    });
+
+    // Cerrar modal con Enter
+    document.getElementById('inputNombre').addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        guardarNombre();
+      }
+      if (e.key === "Escape") {
+        cerrarModal();
+      }
+    });
+
+    // ===== FUNCIONES DEL TEMPORIZADOR =====
+    let timer = null;
+    let motivationalInterval = null;
+    let skullTimer = null;
+    let shuffledQuotes = [];
+
+    // Estado global del temporizador
+    const timerState = {
+      currentMode: '',
+      isRunning: false,
+      timeLeft: 0,
+      totalTime: 0,
+      sessionStartTime: 0,
+      currentSequence: 0,
+      currentEmojiIndex: 0,
+      quoteIndex: 0,
+      selectedMinutes: 1,
+      isNegativeMessageShowing: false,
+      isDragging: false,
+      dragStartTime: 0,
+      dragStartPosition: { x: 0, y: 0 }
+    };
+
+    // Constantes del temporizador
+    const EMOJI_SEQUENCES = [
+      { label: "Árbol", emojis: ["🌱", "🌿", "🌳"] },
+      { label: "Flor", emojis: ["🌱", "🌸", "💐"] },
+      { label: "Mariposa", emojis: ["🐛", "🦋"] },
+      { label: "Estrella", emojis: ["⚪", "⭐", "🌟"] },
+      { label: "Manzana", emojis: ["🌱", "🍏", "🍎"] },
+      { label: "Luna llena", emojis: ["🌑", "🌓", "🌕"] },
+      { label: "Sol brillante", emojis: ["🌚", "🌅", "🌞"] },
+      { label: "Gallina", emojis: ["🥚", "🐣", "🐥", "🐔"] },
+      { label: "Incendio", emojis: ["⚠️", "🔥", "🔥🔥"] },
+      { label: "Torta", emojis: ["🌾", "🍞", "🍰", "🎂"] },
+      { label: "Clima soleado", emojis: ["☁️", "🌦️", "☀️"] },
+      { label: "Guitarra", emojis: ["🎵", "🎶", "🎼", "🎸"] },
+      { label: "Piano", emojis: ["🎵", "🎶", "🎼", "🎹"] },
+      { label: "Violín", emojis: ["🎵", "🎶", "🎼", "🎻"] },
+      { label: "Trompeta", emojis: ["🎵", "🎶", "🎼", "🎺"] },
+      { label: "Batería", emojis: ["🎵", "🎶", "🎼", "🥁"] },
+      { label: "Saxofón", emojis: ["🎵", "🎶", "🎼", "🎷"] },
+      { label: "Micrófono", emojis: ["🎵", "🎶", "🎼", "🎤"] },
+      { label: "Audífonos", emojis: ["🎵", "🎶", "🎼", "🎧"] }
+    ];
+
+    const NEGATIVE_MESSAGES = [
+      "Tu arbol no sobrevivió :c",
+      "Tu flor se marchitó.",
+      "Tu oruguita no crecerá.",
+      "La luz de tu estrella se apagó.",
+      "Tu manzana ya no va a madurar.",
+      "Tu luna se ha quedado en la oscuridad.",
+      "Tu sol no pudo salir :'c",
+      "Tu pollito no sobrevivió.",
+      "Tu fuego se apagó.",
+      "Parece que se te fue el hambre.",
+      "No brillará de nuevo tu dia.",
+      "Tu guitarra se desafinó.",
+      "Las teclas de tu piano se rompieron.",
+      "Las reventó una cuerda de tu violín.",
+      "A tu trompeta se le fue el sonido.",
+      "Se te rompieron los parches.",
+      "El saxo se quedó sin caña.",
+      "El micrófono pasó a mejor vida.",
+      "Tus audífonos dijeron chao."
+    ];
+
+    const MOTIVATIONAL_QUOTES = [
+      "Cada minuto de concentración te acerca a tu meta.",
+      "La consistencia es la clave del éxito.",
+      "Tu futuro se construye minuto a minuto.",
+      "La disciplina es el puente entre metas y logros.",
+      "Cada sesión te hace más fuerte.",
+      "El progreso no siempre es visible, pero siempre está ahí.",
+      "Tu mente es tu herramienta más poderosa.",
+      "La paciencia y la persistencia son virtudes.",
+      "Cada esfuerzo cuenta, por pequeño que sea.",
+      "El éxito es la suma de pequeños esfuerzos repetidos.",
+      "Un paso a la vez te lleva lejos.",
+      "Hoy puedes aprender algo que cambiará tu vida.",
+      "Estudiar es invertir en ti.",
+      "Hazlo por tu yo del futuro.",
+      "Empieza pequeño, sueña en grande.",
+      "Concéntrate. Tu meta te espera.",
+      "Menos distracciones, más progreso.",
+      "Haz que este momento cuente."
+    ];
+
+    function initTimer() {
+      // Mostrar selección de modo inicialmente
+      document.getElementById('modeSelection').style.display = 'flex';
+      document.getElementById('pomodoroSection').classList.add('hidden');
+      document.getElementById('timerSection').classList.add('hidden');
+      document.getElementById('freeSection').classList.add('hidden');
+    }
+
+    function selectMode(mode) {
+      if (timerState.isNegativeMessageShowing) return;
+      
+      timerState.currentMode = mode;
+      
+      document.getElementById('modeSelection').style.display = 'none';
+      
+      if (mode === 'pomodoro') {
+        document.getElementById('pomodoroSection').classList.remove('hidden');
+        timerState.timeLeft = 25 * 60;
+        timerState.totalTime = 25 * 60;
+      } else if (mode === 'timer') {
+        document.getElementById('timerSection').classList.remove('hidden');
+        timerState.timeLeft = 1 * 60;
+        timerState.totalTime = 1 * 60;
+        timerState.selectedMinutes = 1;
+        setupTimeSelector();
+        showHandle();
+      } else if (mode === 'free') {
+        document.getElementById('freeSection').classList.remove('hidden');
+        timerState.timeLeft = 0;
+        timerState.totalTime = 0;
+      }
+      
+      updateDisplay();
+      resetEmoji();
+      updateButtonText();
+    }
+
+    function handleStartStop() {
+      if (timerState.isNegativeMessageShowing) return;
+      if (timerState.isRunning) {
+        showStopConfirmation();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (timerState.isRunning || timerState.isNegativeMessageShowing) return;
+      if (timerState.currentMode === 'timer' && timerState.timeLeft === 0) {
+        alert("Primero establece un tiempo.");
+        return;
+      }
+      
+      timerState.isRunning = true;
+      timerState.sessionStartTime = Date.now();
+      
+      if (timerState.currentMode === 'free') {
+        timerState.timeLeft = 0;
+      }
+      
+      updateEmoji();
+      showMotivationalQuote();
+      updateButtonText();
+      
+      if (timerState.currentMode === 'timer') {
+        hideHandle();
+      }
+      
+      timer = setInterval(() => {
+        if (timerState.currentMode === 'free') {
+          timerState.timeLeft++;
+        } else {
+          timerState.timeLeft--;
+        }
+        
+        updateDisplay();
+        updateEmoji();
+        
+        if (timerState.currentMode !== 'free' && timerState.timeLeft <= 0) {
+          clearInterval(timer);
+          timerState.isRunning = false;
+          document.getElementById('alarmSound').play();
+          alert("¡Tiempo completado!");
+          
+          saveSession(timerState.totalTime, EMOJI_SEQUENCES[timerState.currentSequence].emojis[timerState.currentEmojiIndex], timerState.currentMode);
+          hideMotivationalQuote();
+          resetEmoji();
+          updateButtonText();
+          
+          if (timerState.currentMode === 'timer') {
+            timerState.selectedMinutes = 1;
+            showHandle();
+            updateTimeDisplay();
+            updateProgressFromHandle();
+          }
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (!timerState.isRunning || timerState.isNegativeMessageShowing) return;
+      
+      cleanupIntervals();
+      timerState.isRunning = false;
+      hideMotivationalQuote();
+      resetEmoji();
+      updateButtonText();
+      
+      if (timerState.currentMode === 'timer') {
+        timerState.selectedMinutes = 1;
+        showHandle();
+        updateTimeDisplay();
+        updateProgressFromHandle();
+      }
+      
+      if (timerState.currentMode === 'free') {
+        const sessionDuration = Math.floor((Date.now() - timerState.sessionStartTime) / 1000);
+        saveSession(sessionDuration, EMOJI_SEQUENCES[timerState.currentSequence].emojis[timerState.currentEmojiIndex], timerState.currentMode);
+      }
+      
+      const sessionDuration = Math.floor((Date.now() - timerState.sessionStartTime) / 1000);
+      if (sessionDuration < 600) {
+        showNegativeMessageAndSkull();
+      }
+    }
+
+    function cleanupIntervals() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+      if (motivationalInterval) {
+        clearInterval(motivationalInterval);
+        motivationalInterval = null;
+      }
+      if (skullTimer) {
+        clearTimeout(skullTimer);
+        skullTimer = null;
+      }
+    }
+
+    function updateDisplay() {
+      const minutes = Math.floor(timerState.timeLeft / 60);
+      const seconds = timerState.timeLeft % 60;
+      const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      
+      const timeElement = document.getElementById('time');
+      if (timeElement) {
+        timeElement.textContent = timeString;
+      }
+      
+      if (timerState.currentMode === 'timer') {
+        const hours = Math.floor(timerState.timeLeft / 3600);
+        const minutesHH = Math.floor((timerState.timeLeft % 3600) / 60);
+        const secondsHH = timerState.timeLeft % 60;
+        const timeStringHHMMSS = `${hours.toString().padStart(2, '0')}:${minutesHH.toString().padStart(2, '0')}` +
+          `<span class="seconds">:${secondsHH.toString().padStart(2, '0')}</span>`;
+        
+        const timeDisplay = document.getElementById('timeDisplay');
+        if (timeDisplay) {
+          timeDisplay.innerHTML = timeStringHHMMSS;
+        }
+      } else if (timerState.currentMode === 'free') {
+        const time3Element = document.getElementById('time3');
+        if (time3Element) {
+          time3Element.textContent = timeString;
+        }
+      }
+      
+      updateProgress();
+    }
+
+    function updateProgress() {
+      let progressCircle = document.getElementById('progressCircle');
+      if (timerState.currentMode === 'timer') {
+        progressCircle = document.getElementById('progressCircle2');
+      } else if (timerState.currentMode === 'free') {
+        progressCircle = document.getElementById('progressCircle3');
+      }
+      
+      if (!progressCircle) return;
+      
+      if (timerState.totalTime > 0) {
+        const progress = 1 - (timerState.timeLeft / timerState.totalTime);
+        const circumference = 2 * Math.PI * 150;
+        const offset = circumference - (progress * circumference);
+        progressCircle.style.strokeDashoffset = offset;
+      } else if (timerState.currentMode === 'free') {
+        const progress = (timerState.timeLeft % (25 * 60)) / (25 * 60);
+        const circumference = 2 * Math.PI * 150;
+        const offset = circumference - (progress * circumference);
+        progressCircle.style.strokeDashoffset = offset;
+      }
+    }
+
+    function updateEmoji() {
+      if (timerState.isNegativeMessageShowing) return;
+      
+      const sequence = EMOJI_SEQUENCES[timerState.currentSequence];
+      if (!sequence) return;
+      
+      let progress;
+      if (timerState.currentMode === 'free') {
+        progress = (timerState.timeLeft % (25 * 60)) / (25 * 60);
+      } else {
+        progress = 1 - (timerState.timeLeft / timerState.totalTime);
+      }
+      
+      const emojiIndex = Math.min(
+        Math.floor(progress * sequence.emojis.length),
+        sequence.emojis.length - 1
+      );
+      
+      timerState.currentEmojiIndex = emojiIndex;
+      const emojiElements = document.querySelectorAll('.plant-emoji');
+      emojiElements.forEach(el => {
+        if (sequence.emojis[emojiIndex]) {
+          el.textContent = sequence.emojis[emojiIndex];
+        }
+      });
+    }
+
+    function resetEmoji() {
+      if (timerState.isNegativeMessageShowing) return;
+      
+      const emojiElements = document.querySelectorAll('.plant-emoji');
+      emojiElements.forEach(el => {
+        if (EMOJI_SEQUENCES[timerState.currentSequence] && EMOJI_SEQUENCES[timerState.currentSequence].emojis[0]) {
+          el.textContent = EMOJI_SEQUENCES[timerState.currentSequence].emojis[0];
+        }
+      });
+      timerState.currentEmojiIndex = 0;
+    }
+
+    function updateButtonText() {
+      const buttonText = timerState.isRunning ? "Detener" : "Iniciar";
+      if (timerState.currentMode === 'pomodoro') {
+        const pomodoroBtn = document.getElementById('pomodoroBtn');
+        if (pomodoroBtn) {
+          pomodoroBtn.textContent = buttonText;
+        }
+      } else if (timerState.currentMode === 'timer') {
+        const timerBtn = document.getElementById('timerBtn');
+        if (timerBtn) {
+          timerBtn.textContent = buttonText;
+        }
+      } else if (timerState.currentMode === 'free') {
+        const freeBtn = document.getElementById('freeBtn');
+        if (freeBtn) {
+          freeBtn.textContent = buttonText;
+        }
+      }
+    }
+
+    function showMotivationalQuote() {
+      if (!timerState.isRunning) return;
+      
+      shuffledQuotes = shuffleArray(MOTIVATIONAL_QUOTES);
+      timerState.quoteIndex = 0;
+      
+      let quoteElement = document.getElementById('motivationalQuote');
+      if (timerState.currentMode === 'timer') {
+        quoteElement = document.getElementById('motivationalQuote2');
+      } else if (timerState.currentMode === 'free') {
+        quoteElement = document.getElementById('motivationalQuote3');
+      }
+      
+      if (!quoteElement) return;
+      
+      quoteElement.style.display = "block";
+      quoteElement.textContent = shuffledQuotes[timerState.quoteIndex];
+      
+      if (motivationalInterval) {
+        clearInterval(motivationalInterval);
+      }
+      
+      motivationalInterval = setInterval(() => {
+        if (!timerState.isRunning) {
+          if (quoteElement) {
+            quoteElement.style.display = "none";
+          }
+          clearInterval(motivationalInterval);
+          motivationalInterval = null;
+          return;
+        }
+        timerState.quoteIndex = (timerState.quoteIndex + 1) % shuffledQuotes.length;
+        if (quoteElement && shuffledQuotes[timerState.quoteIndex]) {
+          quoteElement.textContent = shuffledQuotes[timerState.quoteIndex];
+        }
+      }, 180000);
+    }
+
+    function hideMotivationalQuote() {
+      let quoteElement = document.getElementById('motivationalQuote');
+      if (timerState.currentMode === 'timer') {
+        quoteElement = document.getElementById('motivationalQuote2');
+      } else if (timerState.currentMode === 'free') {
+        quoteElement = document.getElementById('motivationalQuote3');
+      }
+      
+      if (quoteElement) {
+        quoteElement.style.display = "none";
+      }
+      if (motivationalInterval) {
+        clearInterval(motivationalInterval);
+        motivationalInterval = null;
+      }
+    }
+
+    function showStopConfirmation() {
+      if (timerState.isNegativeMessageShowing) return;
+      showConfirmation("¿Seguro desea detener su sesión?", 'stop');
+    }
+
+    function showBackConfirmation() {
+      if (timerState.isNegativeMessageShowing) return;
+      if (timerState.isRunning) {
+        showConfirmation("¿Seguro desea volver a la selección de modo y detener su sesión?", 'back');
+      } else {
+        goBack();
+      }
+    }
+
+    function showConfirmation(message, action) {
+      document.getElementById('confirmationMessage').textContent = message;
+      document.getElementById('confirmationModal').style.display = 'flex';
+      window.currentAction = action;
+    }
+
+    function confirmAction() {
+      if (timerState.isNegativeMessageShowing) return;
+      
+      const action = window.currentAction;
+      document.getElementById('confirmationModal').style.display = 'none';
+      
+      const sessionDuration = Math.floor((Date.now() - timerState.sessionStartTime) / 1000);
+      if (sessionDuration < 600) {
+        showNegativeMessageAndSkull();
+        setTimeout(() => {
+          if (action === 'back') {
+            goBack();
+          } else if (action === 'stop') {
+            stopTimer();
+            resetToInitialState();
+          }
+        }, 4000);
+      } else {
+        if (action === 'back') {
+          goBack();
+        } else if (action === 'stop') {
+          stopTimer();
+          resetToInitialState();
+        }
+      }
+    }
+
+    function cancelAction() {
+      if (timerState.isNegativeMessageShowing) return;
+      document.getElementById('confirmationModal').style.display = 'none';
+    }
+
+    function goBack() {
+      if (timerState.isNegativeMessageShowing) return;
+      
+      cleanupIntervals();
+      timerState.isRunning = false;
+      hideMotivationalQuote();
+      
+      document.getElementById('pomodoroSection').classList.add('hidden');
+      document.getElementById('timerSection').classList.add('hidden');
+      document.getElementById('freeSection').classList.add('hidden');
+      document.getElementById('modeSelection').style.display = 'flex';
+      
+      timerState.currentMode = '';
+      timerState.timeLeft = 0;
+      timerState.totalTime = 0;
+      
+      if (document.getElementById('timeSelectorHandle')) {
+        document.getElementById('timeSelectorHandle').style.display = 'flex';
+        updateHandlePosition(1);
+      }
+      
+      updateButtonText();
+    }
+
+    function resetToInitialState() {
+      if (timerState.currentMode === 'pomodoro') {
+        timerState.timeLeft = 25 * 60;
+        timerState.totalTime = 25 * 60;
+      } else if (timerState.currentMode === 'timer') {
+        timerState.timeLeft = 1 * 60;
+        timerState.totalTime = 1 * 60;
+        timerState.selectedMinutes = 1;
+        showHandle();
+        updateTimeDisplay();
+        updateProgressFromHandle();
+      } else if (timerState.currentMode === 'free') {
+        timerState.timeLeft = 0;
+        timerState.totalTime = 0;
+      }
+      
+      updateDisplay();
+      resetEmoji();
+      updateButtonText();
+      hideMotivationalQuote();
+    }
+
+    function showNegativeMessageAndSkull() {
+      timerState.isNegativeMessageShowing = true;
+      cleanupIntervals();
+      timerState.isRunning = false;
+      
+      document.getElementById('overlayBlocker').style.display = 'block';
+      const messageElement = document.getElementById('negativeMessage');
+      messageElement.textContent = NEGATIVE_MESSAGES[timerState.currentSequence];
+      messageElement.style.display = 'block';
+      
+      const emojiElements = document.querySelectorAll('.plant-emoji');
+      emojiElements.forEach(el => {
+        el.textContent = "💀";
+      });
+      
+      const sessionDuration = Math.floor((Date.now() - timerState.sessionStartTime) / 1000);
+      saveSession(sessionDuration, "💀", timerState.currentMode);
+      
+      skullTimer = setTimeout(() => {
+        messageElement.style.display = 'none';
+        document.getElementById('overlayBlocker').style.display = 'none';
+        resetEmoji();
+        timerState.isNegativeMessageShowing = false;
+      }, 4000);
+    }
+
+    function saveSession(duration, emoji, mode) {
+      try {
+        const now = new Date();
+        const date = now.toISOString().slice(0, 10);
+        const time = now.toTimeString().slice(0, 8);
+        const session = { date, time, duration, emoji, mode };
+        
+        const sessions = JSON.parse(localStorage.getItem('concentration_sessions')) || [];
+        sessions.push(session);
+        localStorage.setItem('concentration_sessions', JSON.stringify(sessions));
+      } catch (error) {
+        console.error('Error al guardar sesión:', error);
+      }
+    }
+
+    function shuffleArray(array) {
+      const arr = array.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // Funciones del selector de tiempo
+    function setupTimeSelector() {
+      const handle = document.getElementById('timeSelectorHandle');
+      if (!handle) return;
+      
+      updateHandlePosition(1);
+      const svgContainer = document.querySelector('#timerSection .svg-container');
+      
+      handle.removeEventListener('mousedown', startDragging);
+      handle.removeEventListener('touchstart', startDragging);
+      
+      handle.addEventListener('mousedown', startDragging);
+      handle.addEventListener('touchstart', startDragging);
+      
+      document.addEventListener('mousemove', drag);
+      document.addEventListener('touchmove', drag);
+      document.addEventListener('mouseup', stopDragging);
+      document.addEventListener('touchend', stopDragging);
+      
+      showHandle();
+    }
+
+    function showHandle() {
+      if (timerState.currentMode === 'timer') {
+        const handle = document.getElementById('timeSelectorHandle');
+        if (handle) {
+          handle.style.display = 'flex';
+          updateHandlePosition(1);
+        }
+      }
+    }
+
+    function hideHandle() {
+      if (timerState.currentMode === 'timer') {
+        const handle = document.getElementById('timeSelectorHandle');
+        if (handle) {
+          handle.style.display = 'none';
+        }
+      }
+    }
+
+    function startDragging(e) {
+      if (timerState.isRunning || timerState.isNegativeMessageShowing) return;
+      if (e.target.id !== 'timeSelectorHandle') return;
+      
+      e.stopPropagation();
+      
+      timerState.isDragging = true;
+      timerState.dragStartTime = Date.now();
+      timerState.dragStartPosition = {
+        x: e.type.includes('touch') ? e.touches[0].clientX : e.clientX,
+        y: e.type.includes('touch') ? e.touches[0].clientY : e.clientY
+      };
+      
+      e.preventDefault();
+    }
+
+    function drag(e) {
+      if (!timerState.isDragging) return;
+      e.preventDefault();
+      
+      const svgContainer = document.querySelector('#timerSection .svg-container');
+      const rect = svgContainer.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+      const clientY = e.type.includes('touch') ? e.touches[0].clientY : e.clientY;
+      const deltaX = clientX - centerX;
+      const deltaY = clientY - centerY;
+      let angle = Math.atan2(deltaY, deltaX) * 180 / Math.PI;
+      angle = (angle + 90 + 360) % 360;
+      const minutes = Math.round((angle / 360) * 150);
+      timerState.selectedMinutes = Math.max(1, Math.min(150, minutes));
+      updateHandlePosition(timerState.selectedMinutes);
+      updateTimeDisplay();
+      updateProgressFromHandle();
+    }
+
+    function stopDragging() {
+      timerState.isDragging = false;
+    }
+
+    function updateHandlePosition(minutes) {
+      const handle = document.getElementById('timeSelectorHandle');
+      if (!handle) return;
+      
+      const svgContainer = document.querySelector('#timerSection .svg-container');
+      if (!svgContainer) return;
+      
+      const svg = svgContainer.querySelector('svg');
+      if (!svg) return;
+      
+      const svgRect = svg.getBoundingClientRect();
+      const scaleX = svgRect.width / 460;
+      const scaleY = svgRect.height / 460;
+      
+      const radius = 150;
+      const angle = ((minutes / 150) * 360) - 90;
+      const angleRad = angle * Math.PI / 180;
+      
+      const centerX = 230;
+      const centerY = 230;
+      const x = centerX + radius * Math.cos(angleRad);
+      const y = centerY + radius * Math.sin(angleRad);
+      
+      const pixelX = (x - centerX) * scaleX;
+      const pixelY = (y - centerY) * scaleY;
+      
+      handle.style.transform = `translate(${pixelX}px, ${pixelY}px)`;
+    }
+
+    function updateProgressFromHandle() {
+      const progress = timerState.selectedMinutes / 150;
+      const progressCircle = document.getElementById('progressCircle2');
+      if (!progressCircle) return;
+      
+      const circumference = 2 * Math.PI * 150;
+      const offset = circumference - (progress * circumference);
+      progressCircle.style.strokeDashoffset = offset;
+    }
+
+    function updateTimeDisplay() {
+      const hours = Math.floor(timerState.selectedMinutes / 60);
+      const minutes = timerState.selectedMinutes % 60;
+      const timeString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+      
+      const timeDisplay = document.getElementById('timeDisplay');
+      if (timeDisplay) {
+        timeDisplay.innerHTML = timeString;
+      }
+      
+      timerState.timeLeft = timerState.selectedMinutes * 60;
+      timerState.totalTime = timerState.timeLeft;
+      updateDisplay();
+    }
+
+    // Funciones de secuencias
+    function showSequenceModal() {
+      if (timerState.isRunning || timerState.isNegativeMessageShowing) return;
+      
+      const modal = document.getElementById('sequenceModal');
+      const grid = document.getElementById('sequenceGrid');
+      grid.innerHTML = '';
+      
+      EMOJI_SEQUENCES.forEach((sequence, index) => {
+        const option = document.createElement('div');
+        option.className = 'sequence-option';
+        if (index === timerState.currentSequence) {
+          option.classList.add('selected');
+        }
+        option.innerHTML = `
+          <div class="final-emoji">${sequence.emojis[sequence.emojis.length - 1]}</div>
+          <div class="sequence-name">${sequence.label}</div>
+        `;
+        option.onclick = () => selectSequence(index);
+        grid.appendChild(option);
+      });
+      
+      modal.style.display = 'flex';
+    }
+
+    function selectSequence(index) {
+      if (timerState.isNegativeMessageShowing) return;
+      timerState.currentSequence = index;
+      document.getElementById('sequenceModal').style.display = 'none';
+      resetEmoji();
+    }
+
+    // ===== FUNCIONES DEL HORARIO =====
+    class HorarioManager {
+      constructor() {
+        this.horario = [];
+        this.editingIndex = -1;
+        this.bubbleRoot = null;
+        this.currentBubble = null;
+        this.longPressTimer = null;
+        this.isLongPress = false;
+        this.init();
+      }
+
+      init() {
+        this.loadHorario();
+        this.setupEventListeners();
+        this.renderHorario();
+        this.setupColorSuggestions();
+        this.setupModalListeners();
+      }
+
+      setupEventListeners() {
+        const toggleBtn = document.getElementById('toggle-form-btn');
+        const form = document.getElementById('clase-form');
+        const cancelarBtn = document.getElementById('cancelar-btn');
+
+        toggleBtn?.addEventListener('click', () => this.toggleForm());
+        form?.addEventListener('submit', (e) => this.handleSubmit(e));
+        cancelarBtn?.addEventListener('click', () => this.cancelEdit());
+
+        // Event listeners para el modal de pendientes
+        document.addEventListener('click', (e) => {
+          if (e.target.id === 'modal-pendientes-bg') {
+            this.closePendientesModal();
+          }
+        });
+
+        document.getElementById('close-modal-pendientes')?.addEventListener('click', () => {
+          this.closePendientesModal();
+        });
+
+        document.getElementById('form-pendiente')?.addEventListener('submit', (e) => {
+          this.handlePendienteSubmit(e);
+        });
+
+        document.getElementById('btn-cancelar-pendiente')?.addEventListener('click', () => {
+          this.cancelPendienteEdit();
+        });
+      }
+
+      setupModalListeners() {
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            this.closePendientesModal();
+          }
+        });
+      }
+
+      toggleForm() {
+        const formContainer = document.getElementById('form-container');
+        const toggleBtn = document.getElementById('toggle-form-btn');
+        
+        if (formContainer.style.display === 'none') {
+          formContainer.style.display = 'block';
+          toggleBtn.textContent = 'Ocultar formulario';
+          document.getElementById('materia').focus();
+        } else {
+          formContainer.style.display = 'none';
+          toggleBtn.textContent = 'Añadir materia';
+          this.resetForm();
+        }
+      }
+
+      resetForm() {
+        const form = document.getElementById('clase-form');
+        form.reset();
+        this.editingIndex = -1;
+        document.getElementById('agregar-btn').textContent = 'Agregar';
+        document.getElementById('cancelar-btn').style.display = 'none';
+        this.clearErrors();
+      }
+
+      clearErrors() {
+        const errorElements = document.querySelectorAll('.error-message');
+        errorElements.forEach(el => el.textContent = '');
+      }
+
+      validateForm() {
+        this.clearErrors();
+        let isValid = true;
+
+        const dia = document.getElementById('dia').value;
+        const materia = document.getElementById('materia').value.trim();
+        const horaInicio = document.getElementById('hora-inicio').value;
+        const horaFin = document.getElementById('hora-fin').value;
+
+        if (!dia) {
+          this.showError('dia', 'Selecciona un día');
+          isValid = false;
+        }
+
+        if (!materia) {
+          this.showError('materia', 'Ingresa el nombre de la materia');
+          isValid = false;
+        }
+
+        if (!horaInicio) {
+          this.showError('hora-inicio', 'Selecciona la hora de inicio');
+          isValid = false;
+        }
+
+        if (!horaFin) {
+          this.showError('hora-fin', 'Selecciona la hora de fin');
+          isValid = false;
+        }
+
+        if (horaInicio && horaFin && horaInicio >= horaFin) {
+          this.showError('hora-fin', 'La hora de fin debe ser posterior a la de inicio');
+          isValid = false;
+        }
+
+        if (isValid && this.editingIndex === -1) {
+          const hasConflict = this.checkTimeConflict(dia, horaInicio, horaFin);
+          if (hasConflict) {
+            this.showError('hora-inicio', 'Hay un conflicto de horarios en este día y horario');
+            isValid = false;
+          }
+        }
+
+        return isValid;
+      }
+
+      checkTimeConflict(dia, horaInicio, horaFin) {
+        return this.horario.some((clase, index) => {
+          if (index === this.editingIndex) return false;
+          if (clase.dia !== dia) return false;
+          
+          const existingStart = clase.horaInicio;
+          const existingEnd = clase.horaFin;
+          
+          return (horaInicio < existingEnd && horaFin > existingStart);
+        });
+      }
+
+      showError(fieldId, message) {
+        const errorElement = document.getElementById(`${fieldId}-error`);
+        if (errorElement) {
+          errorElement.textContent = message;
+        }
+      }
+
+      handleSubmit(e) {
+        e.preventDefault();
+        
+        if (!this.validateForm()) return;
+
+        const formData = {
+          dia: document.getElementById('dia').value,
+          materia: document.getElementById('materia').value.trim(),
+          horaInicio: document.getElementById('hora-inicio').value,
+          horaFin: document.getElementById('hora-fin').value,
+          color: document.getElementById('color').value,
+          pendientes: this.editingIndex >= 0 ? this.horario[this.editingIndex].pendientes || [] : []
+        };
+
+        if (this.editingIndex >= 0) {
+          this.horario[this.editingIndex] = formData;
+        } else {
+          this.horario.push(formData);
+        }
+
+        this.saveHorario();
+        this.renderHorario();
+        this.resetForm();
+        this.toggleForm();
+      }
+
+      cancelEdit() {
+        this.resetForm();
+        this.toggleForm();
+      }
+
+      deleteClase(index) {
+        if (confirm('¿Estás seguro de que quieres eliminar esta clase?')) {
+          this.horario.splice(index, 1);
+          this.saveHorario();
+          this.renderHorario();
+        }
+      }
+
+      editClase(index) {
+        const clase = this.horario[index];
+        this.editingIndex = index;
+        
+        document.getElementById('dia').value = clase.dia;
+        document.getElementById('materia').value = clase.materia;
+        document.getElementById('hora-inicio').value = clase.horaInicio;
+        document.getElementById('hora-fin').value = clase.horaFin;
+        document.getElementById('color').value = clase.color;
+        
+        document.getElementById('agregar-btn').textContent = 'Actualizar';
+        document.getElementById('cancelar-btn').style.display = 'inline-block';
+        
+        this.toggleForm();
+      }
+
+      openPendientesModal(index) {
+        const clase = this.horario[index];
+        document.getElementById('modal-pendientes-titulo').textContent = `Pendientes - ${clase.materia}`;
+        document.getElementById('modal-pendientes-bg').style.display = 'flex';
+        
+        this.currentEditingIndex = index;
+        this.renderPendientes();
+        
+        document.getElementById('input-pendiente-texto').focus();
+      }
+
+      closePendientesModal() {
+        document.getElementById('modal-pendientes-bg').style.display = 'none';
+        this.currentEditingIndex = null;
+        this.resetPendienteForm();
+      }
+
+      resetPendienteForm() {
+        document.getElementById('form-pendiente').reset();
+        document.getElementById('btn-agregar-pendiente').textContent = 'Agregar';
+        document.getElementById('btn-cancelar-pendiente').style.display = 'none';
+        this.pendienteEditingIndex = null;
+      }
+
+      handlePendienteSubmit(e) {
+        e.preventDefault();
+        
+        const texto = document.getElementById('input-pendiente-texto').value.trim();
+        const fecha = document.getElementById('input-pendiente-fecha').value;
+        
+        if (!texto || !fecha) {
+          alert('Por favor completa todos los campos');
+          return;
+        }
+
+        const pendiente = { texto, fecha, completado: false };
+
+        if (this.pendienteEditingIndex !== null) {
+          this.horario[this.currentEditingIndex].pendientes[this.pendienteEditingIndex] = pendiente;
+        } else {
+          if (!this.horario[this.currentEditingIndex].pendientes) {
+            this.horario[this.currentEditingIndex].pendientes = [];
+          }
+          this.horario[this.currentEditingIndex].pendientes.push(pendiente);
+        }
+
+        this.saveHorario();
+        this.renderPendientes();
+        this.resetPendienteForm();
+        document.getElementById('input-pendiente-texto').focus();
+      }
+
+      cancelPendienteEdit() {
+        this.resetPendienteForm();
+      }
+
+      editPendiente(index) {
+        const pendiente = this.horario[this.currentEditingIndex].pendientes[index];
+        this.pendienteEditingIndex = index;
+        
+        document.getElementById('input-pendiente-texto').value = pendiente.texto;
+        document.getElementById('input-pendiente-fecha').value = pendiente.fecha;
+        
+        document.getElementById('btn-agregar-pendiente').textContent = 'Actualizar';
+        document.getElementById('btn-cancelar-pendiente').style.display = 'inline-block';
+      }
+
+      deletePendiente(index) {
+        if (confirm('¿Estás seguro de que quieres eliminar este pendiente?')) {
+          this.horario[this.currentEditingIndex].pendientes.splice(index, 1);
+          this.saveHorario();
+          this.renderPendientes();
+        }
+      }
+
+      togglePendiente(index) {
+        this.horario[this.currentEditingIndex].pendientes[index].completado = 
+          !this.horario[this.currentEditingIndex].pendientes[index].completado;
+        this.saveHorario();
+        this.renderPendientes();
+      }
+
+      renderPendientes() {
+        const list = document.getElementById('pendientes-list');
+        const empty = document.getElementById('pendientes-empty');
+        
+        if (!this.horario[this.currentEditingIndex].pendientes || 
+            this.horario[this.currentEditingIndex].pendientes.length === 0) {
+          list.innerHTML = '';
+          empty.style.display = 'block';
+          return;
+        }
+
+        empty.style.display = 'none';
+        list.innerHTML = '';
+
+        this.horario[this.currentEditingIndex].pendientes.forEach((pendiente, index) => {
+          const li = document.createElement('li');
+          li.className = `pendiente-item ${pendiente.completado ? 'completado' : ''}`;
+          
+          li.innerHTML = `
+            <div class="pendiente-info">
+              <div>${pendiente.texto}</div>
+              <div class="pendiente-fecha">${pendiente.fecha}</div>
+            </div>
+            <div class="pendiente-actions">
+              <button onclick="horarioManager.togglePendiente(${index})" title="Marcar como completado">
+                ${pendiente.completado ? '↩️' : '✅'}
+              </button>
+              <button onclick="horarioManager.editPendiente(${index})" title="Editar">✏️</button>
+              <button class="eliminar-btn" onclick="horarioManager.deletePendiente(${index})" title="Eliminar">🗑️</button>
+            </div>
+          `;
+          
+          list.appendChild(li);
+        });
+      }
+
+      setupColorSuggestions() {
+        const suggestions = [
+          '#FFCBCB', '#FFB3BA', '#FFDFBA', '#FFFFBA', '#BAFFC9', 
+          '#BAE1FF', '#E8BAFF', '#FFB3D9', '#FFB3B3', '#B3FFB3'
+        ];
+
+        const container = document.getElementById('color-suggestions');
+        suggestions.forEach(color => {
+          const div = document.createElement('div');
+          div.className = 'color-suggestion';
+          div.style.backgroundColor = color;
+          div.addEventListener('click', () => {
+            document.getElementById('color').value = color;
+            this.updateColorSelection(color);
+          });
+          container.appendChild(div);
+        });
+      }
+
+      updateColorSelection(selectedColor) {
+        document.querySelectorAll('.color-suggestion').forEach(el => {
+          el.classList.remove('selected');
+          if (el.style.backgroundColor === selectedColor) {
+            el.classList.add('selected');
+          }
+        });
+      }
+
+      renderHorario() {
+        const table = document.getElementById('horario-table');
+        const emptyMsg = document.getElementById('empty-msg');
+        
+        if (this.horario.length === 0) {
+          table.innerHTML = '';
+          emptyMsg.style.display = 'block';
+          return;
+        }
+
+        emptyMsg.style.display = 'none';
+        
+        const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+        const horas = this.getHorasUnicas();
+        
+        let html = '<thead><tr><th class="hour-col">Hora</th>';
+        dias.forEach(dia => {
+          html += `<th class="day-col">${dia}</th>`;
+        });
+        html += '</tr></thead><tbody>';
+        
+        horas.forEach(hora => {
+          html += `<tr><td class="hour-col"><div class="hour-cell-content">${hora}</div></td>`;
+          
+          dias.forEach(dia => {
+            const clases = this.horario.filter(c => c.dia === dia && 
+              (c.horaInicio <= hora && c.horaFin > hora));
+            
+            if (clases.length > 0) {
+              const clase = clases[0];
+              const index = this.horario.indexOf(clase);
+              const hasPendientes = clase.pendientes && clase.pendientes.length > 0;
+              
+              html += `
+                <td class="class-cell" data-index="${index}">
+                  <div class="class-block" 
+                       style="background-color: ${clase.color};"
+                       onmousedown="horarioManager.startLongPress(${index}, event)"
+                       onmouseup="horarioManager.endLongPress()"
+                       onmouseleave="horarioManager.endLongPress()"
+                       ontouchstart="horarioManager.startLongPress(${index}, event)"
+                       ontouchend="horarioManager.endLongPress()">
+                    ${clase.materia}
+                    ${hasPendientes ? '<div class="noti-dot"></div>' : ''}
+                  </div>
+                </td>
+              `;
+            } else {
+              html += '<td></td>';
+            }
+          });
+          
+          html += '</tr>';
+        });
+        
+        html += '</tbody>';
+        table.innerHTML = html;
+      }
+
+      getHorasUnicas() {
+        const horas = new Set();
+        this.horario.forEach(clase => {
+          horas.add(clase.horaInicio);
+          horas.add(clase.horaFin);
+        });
+        return Array.from(horas).sort();
+      }
+
+      startLongPress(index, event) {
+        this.longPressTimer = setTimeout(() => {
+          this.isLongPress = true;
+          this.showBubbleActions(index, event);
+        }, 500);
+      }
+
+      endLongPress() {
+        if (this.longPressTimer) {
+          clearTimeout(this.longPressTimer);
+          this.longPressTimer = null;
+        }
+      }
+
+      showBubbleActions(index, event) {
+        this.hideBubbleActions();
+        
+        const cell = event.target.closest('.class-cell');
+        if (!cell) return;
+        
+        const rect = cell.getBoundingClientRect();
+        const isFirstRow = rect.top < window.innerHeight / 2;
+        
+        this.bubbleRoot = document.getElementById('bubble-root');
+        this.currentBubble = document.createElement('div');
+        this.currentBubble.className = `bubble-actions ${isFirstRow ? 'first-row' : ''}`;
+        
+        const clase = this.horario[index];
+        const hasPendientes = clase.pendientes && clase.pendientes.length > 0;
+        
+        this.currentBubble.innerHTML = `
+          <button onclick="horarioManager.editClase(${index})">
+            ✏️ Editar
+          </button>
+          <button onclick="horarioManager.openPendientesModal(${index})">
+            📝 Pendientes ${hasPendientes ? `(${clase.pendientes.length})` : ''}
+          </button>
+          <button onclick="horarioManager.deleteClase(${index})" style="color: #dc3545;">
+            🗑️ Eliminar
+          </button>
+          <div class="bubble-triangle"></div>
+        `;
+        
+        this.bubbleRoot.appendChild(this.currentBubble);
+        
+        document.addEventListener('click', this.hideBubbleActions.bind(this), { once: true });
+      }
+
+      hideBubbleActions() {
+        if (this.currentBubble) {
+          this.currentBubble.remove();
+          this.currentBubble = null;
+        }
+      }
+
+      loadHorario() {
+        try {
+          const saved = localStorage.getItem('horario_clases');
+          this.horario = saved ? JSON.parse(saved) : [];
+        } catch (error) {
+          console.error('Error loading horario:', error);
+          this.horario = [];
+        }
+      }
+
+      saveHorario() {
+        try {
+          localStorage.setItem('horario_clases', JSON.stringify(this.horario));
+        } catch (error) {
+          console.error('Error saving horario:', error);
+        }
+      }
+    }
+
+    let horarioManager;
+
+    function initSchedule() {
+      horarioManager = new HorarioManager();
+    }
+
+    // ===== FUNCIONES DEL CHECKLIST DE PENDIENTES =====
+    class TasksManager {
+      constructor() {
+        this.tasks = [];
+        this.currentFilter = 'all';
+        this.editingIndex = -1;
+        this.lastDeletedTask = null;
+        this.undoTimeout = null;
+        this.init();
+      }
+
+      init() {
+        this.loadTasks();
+        this.setupEventListeners();
+        this.renderTasks();
+        this.updateStats();
+      }
+
+      setupEventListeners() {
+        const addBtn = document.getElementById('add-task-btn');
+        const form = document.getElementById('task-form');
+        const cancelBtn = document.getElementById('cancel-task-btn');
+        const undoBtn = document.getElementById('undo-btn');
+
+        addBtn?.addEventListener('click', () => this.toggleForm());
+        form?.addEventListener('submit', (e) => this.handleSubmit(e));
+        cancelBtn?.addEventListener('click', () => this.hideForm());
+
+        // Filtros
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            this.setFilter(e.target.dataset.filter);
+          });
+        });
+
+        // Undo
+        undoBtn?.addEventListener('click', () => this.undoDelete());
+      }
+
+      toggleForm() {
+        const container = document.getElementById('tasks-form-container');
+        const addBtn = document.getElementById('add-task-btn');
+        
+        if (container.classList.contains('show')) {
+          this.hideForm();
+        } else {
+          container.classList.add('show');
+          addBtn.innerHTML = '<span>−</span>';
+          document.getElementById('task-name').focus();
+        }
+      }
+
+      hideForm() {
+        const container = document.getElementById('tasks-form-container');
+        const addBtn = document.getElementById('add-task-btn');
+        
+        container.classList.remove('show');
+        addBtn.innerHTML = '<span>+</span>';
+        this.resetForm();
+      }
+
+      resetForm() {
+        const form = document.getElementById('task-form');
+        form.reset();
+        this.editingIndex = -1;
+        document.querySelector('.btn-primary').textContent = 'Agregar';
+      }
+
+      validateForm() {
+        const name = document.getElementById('task-name').value.trim();
+        const priority = document.getElementById('task-priority').value;
+        const date = document.getElementById('task-date').value;
+
+        if (!name) {
+          alert('Por favor ingresa el nombre de la tarea');
+          return false;
+        }
+
+        if (!priority) {
+          alert('Por favor selecciona una prioridad');
+          return false;
+        }
+
+        if (!date) {
+          alert('Por favor selecciona una fecha límite');
+          return false;
+        }
+
+        const selectedDate = new Date(date);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (selectedDate < today) {
+          alert('La fecha límite no puede ser anterior a hoy');
+          return false;
+        }
+
+        return true;
+      }
+
+      handleSubmit(e) {
+        e.preventDefault();
+        
+        if (!this.validateForm()) return;
+
+        const task = {
+          id: Date.now(),
+          name: document.getElementById('task-name').value.trim(),
+          priority: document.getElementById('task-priority').value,
+          date: document.getElementById('task-date').value,
+          completed: false,
+          createdAt: new Date().toISOString()
+        };
+
+        if (this.editingIndex >= 0) {
+          this.tasks[this.editingIndex] = { ...this.tasks[this.editingIndex], ...task };
+        } else {
+          this.tasks.push(task);
+        }
+
+        this.saveTasks();
+        this.renderTasks();
+        this.updateStats();
+        this.hideForm();
+      }
+
+      editTask(index) {
+        const task = this.tasks[index];
+        this.editingIndex = index;
+        
+        document.getElementById('task-name').value = task.name;
+        document.getElementById('task-priority').value = task.priority;
+        document.getElementById('task-date').value = task.date;
+        
+        document.querySelector('.btn-primary').textContent = 'Actualizar';
+        this.toggleForm();
+      }
+
+      deleteTask(index) {
+        if (confirm('¿Estás seguro de que quieres eliminar esta tarea?')) {
+          this.lastDeletedTask = { task: this.tasks[index], index };
+          this.tasks.splice(index, 1);
+          this.saveTasks();
+          this.renderTasks();
+          this.updateStats();
+          this.showUndoMessage();
+        }
+      }
+
+      toggleTask(index) {
+        this.tasks[index].completed = !this.tasks[index].completed;
+        this.saveTasks();
+        this.renderTasks();
+        this.updateStats();
+      }
+
+      setFilter(filter) {
+        this.currentFilter = filter;
+        
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        
+        document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+        this.renderTasks();
+      }
+
+      getFilteredTasks() {
+        switch (this.currentFilter) {
+          case 'pending':
+            return this.tasks.filter(task => !task.completed);
+          case 'completed':
+            return this.tasks.filter(task => task.completed);
+          default:
+            return this.tasks;
+        }
+      }
+
+      sortTasks(tasks) {
+        return tasks.sort((a, b) => {
+          // Primero las vencidas
+          const today = new Date();
+          const aDate = new Date(a.date);
+          const bDate = new Date(b.date);
+          
+          const aOverdue = !a.completed && aDate < today;
+          const bOverdue = !b.completed && bDate < today;
+          
+          if (aOverdue && !bOverdue) return -1;
+          if (!aOverdue && bOverdue) return 1;
+          
+          // Luego por fecha
+          if (aDate.getTime() !== bDate.getTime()) {
+            return aDate.getTime() - bDate.getTime();
+          }
+          
+          // Finalmente por prioridad
+          const priorityOrder = { alta: 3, media: 2, baja: 1 };
+          return priorityOrder[b.priority] - priorityOrder[a.priority];
+        });
+      }
+
+      renderTasks() {
+        const container = document.getElementById('tasks-list');
+        const empty = document.getElementById('empty-tasks');
+        
+        const filteredTasks = this.getFilteredTasks();
+        const sortedTasks = this.sortTasks(filteredTasks);
+        
+        if (sortedTasks.length === 0) {
+          container.innerHTML = '';
+          empty.style.display = 'block';
+          return;
+        }
+        
+        empty.style.display = 'none';
+        container.innerHTML = '';
+        
+        sortedTasks.forEach((task, index) => {
+          const taskElement = this.createTaskElement(task, index);
+          container.appendChild(taskElement);
+        });
+      }
+
+      createTaskElement(task, index) {
+        const div = document.createElement('div');
+        div.className = `task-item ${task.completed ? 'completed' : ''}`;
+        
+        const today = new Date();
+        const taskDate = new Date(task.date);
+        const isOverdue = !task.completed && taskDate < today;
+        
+        div.innerHTML = `
+          <div class="task-checkbox ${task.completed ? 'checked' : ''}" 
+               onclick="tasksManager.toggleTask(${this.tasks.indexOf(task)})"></div>
+          <div class="task-content">
+            <div class="task-name">${task.name}</div>
+            <div class="task-details">
+              <span class="task-priority ${task.priority}">${task.priority}</span>
+              <span class="task-date ${isOverdue ? 'overdue' : ''}">
+                📅 ${this.formatDate(task.date)}
+                ${isOverdue ? ' (Vencida)' : ''}
+              </span>
+            </div>
+          </div>
+          <div class="task-actions">
+            <button class="task-action-btn edit-btn" 
+                    onclick="tasksManager.editTask(${this.tasks.indexOf(task)})" 
+                    title="Editar">
+              ✏️
+            </button>
+            <button class="task-action-btn delete-btn" 
+                    onclick="tasksManager.deleteTask(${this.tasks.indexOf(task)})" 
+                    title="Eliminar">
+              🗑️
+            </button>
+          </div>
+        `;
+        
+        return div;
+      }
+
+      formatDate(dateString) {
+        const date = new Date(dateString);
+        const today = new Date();
+        const tomorrow = new Date(today);
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        
+        if (date.toDateString() === today.toDateString()) {
+          return 'Hoy';
+        } else if (date.toDateString() === tomorrow.toDateString()) {
+          return 'Mañana';
+        } else {
+          return date.toLocaleDateString('es-ES', {
+            day: 'numeric',
+            month: 'short'
+          });
+        }
+      }
+
+      updateStats() {
+        const total = this.tasks.length;
+        const completed = this.tasks.filter(task => task.completed).length;
+        
+        document.getElementById('total-tasks').textContent = total;
+        document.getElementById('completed-tasks').textContent = completed;
+      }
+
+      showUndoMessage() {
+        const undoContainer = document.getElementById('undo-container');
+        undoContainer.classList.add('show');
+        
+        if (this.undoTimeout) {
+          clearTimeout(this.undoTimeout);
+        }
+        
+        this.undoTimeout = setTimeout(() => {
+          undoContainer.classList.remove('show');
+          this.lastDeletedTask = null;
+        }, 3000);
+      }
+
+      undoDelete() {
+        if (this.lastDeletedTask) {
+          this.tasks.splice(this.lastDeletedTask.index, 0, this.lastDeletedTask.task);
+          this.saveTasks();
+          this.renderTasks();
+          this.updateStats();
+          
+          const undoContainer = document.getElementById('undo-container');
+          undoContainer.classList.remove('show');
+          this.lastDeletedTask = null;
+          
+          if (this.undoTimeout) {
+            clearTimeout(this.undoTimeout);
+            this.undoTimeout = null;
+          }
+        }
+      }
+
+      loadTasks() {
+        try {
+          const saved = localStorage.getItem('tasks_list');
+          this.tasks = saved ? JSON.parse(saved) : [];
+        } catch (error) {
+          console.error('Error loading tasks:', error);
+          this.tasks = [];
+        }
+      }
+
+      saveTasks() {
+        try {
+          localStorage.setItem('tasks_list', JSON.stringify(this.tasks));
+        } catch (error) {
+          console.error('Error saving tasks:', error);
+        }
+      }
+    }
+
+    let tasksManager;
+
+    function initTasks() {
+      tasksManager = new TasksManager();
+    }
+
+    // ===== FUNCIONES DEL SISTEMA DE NOTAS =====
+    class NotesManager {
+      constructor() {
+        this.notes = [];
+        this.currentFilter = 'all';
+        this.editingNote = null;
+        this.searchTerm = '';
+        this.init();
+      }
+
+      init() {
+        this.loadNotes();
+        this.setupEventListeners();
+        this.renderNotes();
+      }
+
+      setupEventListeners() {
+        const newBtn = document.getElementById('new-note-btn');
+        const saveBtn = document.getElementById('save-note-btn');
+        const cancelBtn = document.getElementById('cancel-note-btn');
+        const searchInput = document.getElementById('search-notes');
+
+        newBtn?.addEventListener('click', () => this.showEditor());
+        saveBtn?.addEventListener('click', () => this.saveNote());
+        cancelBtn?.addEventListener('click', () => this.hideEditor());
+
+        // Filtros
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            this.setFilter(e.target.dataset.filter);
+          });
+        });
+
+        // Búsqueda
+        searchInput?.addEventListener('input', (e) => {
+          this.searchTerm = e.target.value.toLowerCase();
+          this.renderNotes();
+        });
+
+        // Establecer fecha actual por defecto
+        document.getElementById('note-date').value = new Date().toISOString().split('T')[0];
+      }
+
+      showEditor(note = null) {
+        const container = document.getElementById('notes-editor-container');
+        const title = document.getElementById('editor-title');
+        
+        container.classList.add('show');
+        this.editingNote = note;
+        
+        if (note) {
+          title.textContent = 'Editar Nota';
+          this.fillForm(note);
+        } else {
+          title.textContent = 'Nueva Nota';
+          this.clearForm();
+        }
+      }
+
+      hideEditor() {
+        const container = document.getElementById('notes-editor-container');
+        container.classList.remove('show');
+        this.editingNote = null;
+        this.clearForm();
+      }
+
+      clearForm() {
+        document.getElementById('note-subject').value = '';
+        document.getElementById('note-date').value = new Date().toISOString().split('T')[0];
+        document.getElementById('note-title').value = '';
+        document.getElementById('note-keypoints').value = '';
+        document.getElementById('note-details').value = '';
+        document.getElementById('note-summary').value = '';
+      }
+
+      fillForm(note) {
+        document.getElementById('note-subject').value = note.subject || '';
+        document.getElementById('note-date').value = note.date || '';
+        document.getElementById('note-title').value = note.title || '';
+        document.getElementById('note-keypoints').value = note.keypoints || '';
+        document.getElementById('note-details').value = note.details || '';
+        document.getElementById('note-summary').value = note.summary || '';
+      }
+
+      validateForm() {
+        const title = document.getElementById('note-title').value.trim();
+        
+        if (!title) {
+          this.showNotification('Por favor ingresa un título para la nota', 'error');
+          return false;
+        }
+        
+        return true;
+      }
+
+      saveNote() {
+        if (!this.validateForm()) return;
+
+        const note = {
+          id: this.editingNote ? this.editingNote.id : Date.now(),
+          subject: document.getElementById('note-subject').value.trim(),
+          date: document.getElementById('note-date').value,
+          title: document.getElementById('note-title').value.trim(),
+          keypoints: document.getElementById('note-keypoints').value.trim(),
+          details: document.getElementById('note-details').value.trim(),
+          summary: document.getElementById('note-summary').value.trim(),
+          favorite: this.editingNote ? this.editingNote.favorite : false,
+          createdAt: this.editingNote ? this.editingNote.createdAt : new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+
+        if (this.editingNote) {
+          const index = this.notes.findIndex(n => n.id === this.editingNote.id);
+          if (index !== -1) {
+            this.notes[index] = note;
+          }
+        } else {
+          this.notes.unshift(note);
+        }
+
+        this.saveNotes();
+        this.renderNotes();
+        this.hideEditor();
+        this.showNotification(
+          this.editingNote ? 'Nota actualizada correctamente' : 'Nota guardada correctamente',
+          'success'
+        );
+      }
+
+      editNote(note) {
+        this.showEditor(note);
+      }
+
+      deleteNote(noteId) {
+        if (confirm('¿Estás seguro de que quieres eliminar esta nota?')) {
+          this.notes = this.notes.filter(note => note.id !== noteId);
+          this.saveNotes();
+          this.renderNotes();
+          this.showNotification('Nota eliminada correctamente', 'success');
+        }
+      }
+
+      toggleFavorite(noteId) {
+        const note = this.notes.find(n => n.id === noteId);
+        if (note) {
+          note.favorite = !note.favorite;
+          this.saveNotes();
+          this.renderNotes();
+          this.showNotification(
+            note.favorite ? 'Nota marcada como favorita' : 'Nota desmarcada de favoritos',
+            'success'
+          );
+        }
+      }
+
+      exportNote(note) {
+        const content = `TÍTULO: ${note.title}
+MATERIA: ${note.subject || 'Sin especificar'}
+FECHA: ${note.date || 'Sin especificar'}
+
+PUNTOS CLAVE:
+${note.keypoints || 'Sin puntos clave'}
+
+NOTAS DETALLADAS:
+${note.details || 'Sin notas detalladas'}
+
+RESUMEN:
+${note.summary || 'Sin resumen'}
+
+---
+Generado el: ${new Date().toLocaleString('es-ES')}`;
+
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${note.title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        
+        this.showNotification('Nota exportada correctamente', 'success');
+      }
+
+      setFilter(filter) {
+        this.currentFilter = filter;
+        
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        
+        document.querySelector(`[data-filter="${filter}"]`).classList.add('active');
+        this.renderNotes();
+      }
+
+      getFilteredNotes() {
+        let filtered = this.notes;
+
+        // Aplicar filtro
+        switch (this.currentFilter) {
+          case 'recent':
+            filtered = filtered.slice(0, 10);
+            break;
+          case 'favorites':
+            filtered = filtered.filter(note => note.favorite);
+            break;
+        }
+
+        // Aplicar búsqueda
+        if (this.searchTerm) {
+          filtered = filtered.filter(note => 
+            note.title.toLowerCase().includes(this.searchTerm) ||
+            note.subject.toLowerCase().includes(this.searchTerm) ||
+            note.keypoints.toLowerCase().includes(this.searchTerm) ||
+            note.details.toLowerCase().includes(this.searchTerm) ||
+            note.summary.toLowerCase().includes(this.searchTerm)
+          );
+        }
+
+        return filtered;
+      }
+
+      renderNotes() {
+        const container = document.getElementById('notes-grid');
+        const empty = document.getElementById('empty-notes');
+        
+        const filteredNotes = this.getFilteredNotes();
+        
+        if (filteredNotes.length === 0) {
+          container.innerHTML = '';
+          empty.style.display = 'block';
+          return;
+        }
+        
+        empty.style.display = 'none';
+        container.innerHTML = '';
+        
+        filteredNotes.forEach(note => {
+          const noteElement = this.createNoteElement(note);
+          container.appendChild(noteElement);
+        });
+      }
+
+      createNoteElement(note) {
+        const div = document.createElement('div');
+        div.className = `note-card ${note.favorite ? 'favorite' : ''}`;
+        
+        const preview = note.details ? note.details.substring(0, 150) + '...' : 'Sin contenido';
+        
+        div.innerHTML = `
+          <div class="note-header">
+            <h3 class="note-title">${note.title}</h3>
+            <div class="note-actions">
+              <button class="note-action-btn favorite-btn" 
+                      onclick="notesManager.toggleFavorite(${note.id})" 
+                      title="${note.favorite ? 'Quitar de favoritos' : 'Marcar como favorita'}">
+                ${note.favorite ? '⭐' : '☆'}
+              </button>
+              <button class="note-action-btn edit-btn" 
+                      onclick="notesManager.editNote(${this.notes.indexOf(note)})" 
+                      title="Editar">
+                ✏️
+              </button>
+              <button class="note-action-btn export-btn" 
+                      onclick="notesManager.exportNote(${this.notes.indexOf(note)})" 
+                      title="Exportar">
+                📄
+              </button>
+              <button class="note-action-btn delete-btn" 
+                      onclick="notesManager.deleteNote(${note.id})" 
+                      title="Eliminar">
+                🗑️
+              </button>
+            </div>
+          </div>
+          
+          <div class="note-meta">
+            ${note.subject ? `<span class="note-subject">${note.subject}</span>` : ''}
+            ${note.date ? `<span class="note-date">📅 ${this.formatDate(note.date)}</span>` : ''}
+          </div>
+          
+          <div class="note-content">
+            ${note.keypoints ? `<div class="note-keypoints">${note.keypoints}</div>` : ''}
+            ${note.summary ? `<div class="note-summary">${note.summary}</div>` : ''}
+            <div class="note-preview">${preview}</div>
+          </div>
+        `;
+        
+        return div;
+      }
+
+      formatDate(dateString) {
+        const date = new Date(dateString);
+        return date.toLocaleDateString('es-ES', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric'
+        });
+      }
+
+      showNotification(message, type = 'success') {
+        const notification = document.getElementById('notification');
+        notification.textContent = message;
+        notification.className = `notification ${type} show`;
+        
+        setTimeout(() => {
+          notification.classList.remove('show');
+        }, 3000);
+      }
+
+      loadNotes() {
+        try {
+          const saved = localStorage.getItem('notes_list');
+          this.notes = saved ? JSON.parse(saved) : [];
+        } catch (error) {
+          console.error('Error loading notes:', error);
+          this.notes = [];
+        }
+      }
+
+      saveNotes() {
+        try {
+          localStorage.setItem('notes_list', JSON.stringify(this.notes));
+        } catch (error) {
+          console.error('Error saving notes:', error);
+        }
+      }
+    }
+
+    let notesManager;
+
+    function initNotes() {
+      notesManager = new NotesManager();
+    }
+
+    // ===== FUNCIONES DEL DIARIO DE LOGROS =====
+    class AchievementsManager {
+      constructor() {
+        this.currentDate = new Date();
+        this.sessions = [];
+        this.deleteClickCount = 0;
+        this.init();
+      }
+
+      init() {
+        this.loadSessions();
+        this.setupEventListeners();
+        this.renderAchievements();
+      }
+
+      setupEventListeners() {
+        const prevBtn = document.getElementById('prev-month-btn');
+        const nextBtn = document.getElementById('next-month-btn');
+        const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
+        const cancelDeleteBtn = document.getElementById('cancel-delete-btn');
+
+        prevBtn?.addEventListener('click', () => this.previousMonth());
+        nextBtn?.addEventListener('click', () => this.nextMonth());
+        confirmDeleteBtn?.addEventListener('click', () => this.deleteMonthData());
+        cancelDeleteBtn?.addEventListener('click', () => this.hideDeleteModal());
+      }
+
+      previousMonth() {
+        this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+        this.renderAchievements();
+      }
+
+      nextMonth() {
+        const nextMonth = new Date(this.currentDate);
+        nextMonth.setMonth(nextMonth.getMonth() + 1);
+        
+        if (nextMonth <= new Date()) {
+          this.currentDate = nextMonth;
+          this.renderAchievements();
+        }
+      }
+
+      loadSessions() {
+        try {
+          const saved = localStorage.getItem('concentration_sessions');
+          this.sessions = saved ? JSON.parse(saved) : [];
+        } catch (error) {
+          console.error('Error loading sessions:', error);
+          this.sessions = [];
+        }
+      }
+
+      getSessionsForMonth(year, month) {
+        return this.sessions.filter(session => {
+          if (!session.date) return false;
+          const [sessionYear, sessionMonth] = session.date.split('-');
+          return parseInt(sessionYear) === year && parseInt(sessionMonth) === month;
+        });
+      }
+
+      getSessionsForDay(year, month, day) {
+        const dateStr = `${year}-${month.toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+        return this.sessions.filter(session => session.date === dateStr);
+      }
+
+      getDayClass(sessions) {
+        if (sessions.length === 0) return '';
+        if (sessions.length >= 5) return 'legendary';
+        if (sessions.length >= 3) return 'multiple-sessions';
+        
+        const totalTime = sessions.reduce((sum, session) => sum + (parseInt(session.duration) || 0), 0);
+        if (totalTime >= 7200) return 'long-session'; // 2 horas o más
+        if (totalTime >= 3600) return 'multiple-sessions'; // 1 hora o más
+        
+        return 'has-sessions';
+      }
+
+      getDayEmoji(sessions) {
+        if (sessions.length === 0) return '';
+        if (sessions.length >= 5) return '🔥';
+        if (sessions.length >= 3) return '⭐';
+        
+        const totalTime = sessions.reduce((sum, session) => sum + (parseInt(session.duration) || 0), 0);
+        if (totalTime >= 7200) return '💪';
+        if (totalTime >= 3600) return '🎯';
+        
+        return '📚';
+      }
+
+      getDayTooltip(sessions, day) {
+        if (sessions.length === 0) return `Día ${day} - Sin sesiones`;
+        
+        const totalTime = sessions.reduce((sum, session) => sum + (parseInt(session.duration) || 0), 0);
+        const hours = Math.floor(totalTime / 3600);
+        const minutes = Math.floor((totalTime % 3600) / 60);
+        
+        let tooltip = `Día ${day} - ${sessions.length} sesión${sessions.length > 1 ? 'es' : ''}\n`;
+        tooltip += `Tiempo total: ${hours}h ${minutes}m\n\n`;
+        
+        sessions.forEach(session => {
+          const sessionHours = Math.floor(session.duration / 3600);
+          const sessionMinutes = Math.floor((session.duration % 3600) / 60);
+          tooltip += `${session.time} - ${sessionHours}h ${sessionMinutes}m (${session.mode || 'N/A'})\n`;
+        });
+        
+        return tooltip;
+      }
+
+      renderAchievements() {
+        const year = this.currentDate.getFullYear();
+        const month = this.currentDate.getMonth() + 1;
+        const monthSessions = this.getSessionsForMonth(year, month);
+        
+        this.updateMonthDisplay(year, month);
+        this.updateStats(monthSessions);
+        this.renderGrid(year, month);
+        this.updateNavigationButtons();
+      }
+
+      updateMonthDisplay(year, month) {
+        const monthNames = [
+          'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+          'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+        
+        document.getElementById('current-month').textContent = `${monthNames[month - 1]} ${year}`;
+      }
+
+      updateStats(sessions) {
+        const totalSessions = sessions.length;
+        const totalTime = sessions.reduce((sum, session) => sum + (parseInt(session.duration) || 0), 0);
+        const avgTime = totalSessions > 0 ? Math.floor(totalTime / totalSessions / 60) : 0;
+        
+        const hours = Math.floor(totalTime / 3600);
+        const minutes = Math.floor((totalTime % 3600) / 60);
+        
+        document.getElementById('total-sessions').textContent = totalSessions;
+        document.getElementById('total-time').textContent = `${hours}h ${minutes}m`;
+        document.getElementById('avg-session').textContent = `${avgTime}m`;
+      }
+
+      renderGrid(year, month) {
+        const grid = document.getElementById('achievements-grid');
+        const empty = document.getElementById('empty-achievements');
+        
+        const daysInMonth = new Date(year, month, 0).getDate();
+        const monthSessions = this.getSessionsForMonth(year, month);
+        
+        if (monthSessions.length === 0) {
+          grid.innerHTML = '';
+          empty.style.display = 'block';
+          return;
+        }
+        
+        empty.style.display = 'none';
+        grid.innerHTML = '';
+        
+        for (let day = 1; day <= daysInMonth; day++) {
+          const daySessions = this.getSessionsForDay(year, month, day);
+          const dayElement = this.createDayElement(day, daySessions);
+          grid.appendChild(dayElement);
+        }
+      }
+
+      createDayElement(day, sessions) {
+        const div = document.createElement('div');
+        const dayClass = this.getDayClass(sessions);
+        const emoji = this.getDayEmoji(sessions);
+        const tooltip = this.getDayTooltip(sessions, day);
+        
+        div.className = `achievement-day ${dayClass}`;
+        div.textContent = emoji;
+        div.title = tooltip;
+        
+        if (sessions.length > 0) {
+          const countSpan = document.createElement('span');
+          countSpan.className = 'session-count';
+          countSpan.textContent = sessions.length;
+          div.appendChild(countSpan);
+        }
+        
+        // Función secreta: 10 clics en el primer elemento para eliminar datos
+        if (day === 1) {
+          div.addEventListener('click', () => this.handleSecretDelete());
+        }
+        
+        return div;
+      }
+
+      handleSecretDelete() {
+        this.deleteClickCount++;
+        
+        if (this.deleteClickCount >= 10) {
+          this.showDeleteModal();
+          this.deleteClickCount = 0;
+        }
+      }
+
+      showDeleteModal() {
+        const year = this.currentDate.getFullYear();
+        const month = this.currentDate.getMonth() + 1;
+        const monthNames = [
+          'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+          'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+        ];
+        
+        document.getElementById('delete-month').textContent = `${monthNames[month - 1]} ${year}`;
+        document.getElementById('delete-modal').classList.add('show');
+      }
+
+      hideDeleteModal() {
+        document.getElementById('delete-modal').classList.remove('show');
+      }
+
+      deleteMonthData() {
+        const year = this.currentDate.getFullYear();
+        const month = this.currentDate.getMonth() + 1;
+        
+        // Filtrar las sesiones que NO pertenecen al mes actual
+        this.sessions = this.sessions.filter(session => {
+          if (!session.date) return true;
+          const [sessionYear, sessionMonth] = session.date.split('-');
+          return !(parseInt(sessionYear) === year && parseInt(sessionMonth) === month);
+        });
+        
+        // Guardar las sesiones actualizadas
+        try {
+          localStorage.setItem('concentration_sessions', JSON.stringify(this.sessions));
+        } catch (error) {
+          console.error('Error saving sessions:', error);
+        }
+        
+        this.hideDeleteModal();
+        this.renderAchievements();
+        
+        // Mostrar notificación
+        alert('Datos del mes eliminados correctamente');
+      }
+
+      updateNavigationButtons() {
+        const prevBtn = document.getElementById('prev-month-btn');
+        const nextBtn = document.getElementById('next-month-btn');
+        
+        // Deshabilitar botón "siguiente" si estamos en el mes actual
+        const currentDate = new Date();
+        const isCurrentMonth = this.currentDate.getFullYear() === currentDate.getFullYear() && 
+                              this.currentDate.getMonth() === currentDate.getMonth();
+        
+        nextBtn.disabled = isCurrentMonth;
+      }
+    }
+
+    let achievementsManager;
+
+    function initAchievements() {
+      achievementsManager = new AchievementsManager();
+    }
+
+    // ===== FUNCIONES DE LAS FLASHCARDS MUSICALES =====
+    class FlashcardsManager {
+      constructor() {
+        this.flashcards = [
+          {
+            title: "Clave de Sol",
+            tip: "La clave de sol se dibuja comenzando desde la segunda línea del pentagrama",
+            explanation: "La clave de sol indica que la nota 'sol' se encuentra en la segunda línea del pentagrama. Es la clave más común para instrumentos agudos como violín, flauta, guitarra y mano derecha del piano."
+          },
+          {
+            title: "Clave de Fa",
+            tip: "La clave de fa tiene dos puntos que rodean la cuarta línea",
+            explanation: "La clave de fa indica que la nota 'fa' se encuentra en la cuarta línea del pentagrama. Se usa principalmente para instrumentos graves como bajo, cello, trombón y mano izquierda del piano."
+          },
+          {
+            title: "Clave de Do",
+            tip: "La clave de do se centra en la línea donde se dibuja el símbolo",
+            explanation: "La clave de do puede colocarse en cualquier línea del pentagrama. Indica que la nota 'do' se encuentra en esa línea específica. Se usa en música antigua y para instrumentos como viola."
+          },
+          {
+            title: "Figuras Rítmicas",
+            tip: "Redonda = 4 tiempos, Blanca = 2 tiempos, Negra = 1 tiempo",
+            explanation: "Las figuras rítmicas indican la duración de las notas. La redonda vale 4 tiempos, la blanca 2 tiempos, la negra 1 tiempo, la corchea 1/2 tiempo, y así sucesivamente."
+          },
+          {
+            title: "Compás",
+            tip: "El numerador indica cuántos tiempos, el denominador qué figura vale 1 tiempo",
+            explanation: "El compás se representa como una fracción. El numerador indica cuántos tiempos tiene el compás, y el denominador indica qué figura rítmica vale 1 tiempo (4=negra, 8=corchea, 2=blanca)."
+          },
+          {
+            title: "Alteraciones",
+            tip: "Sostenido (#) sube medio tono, Bemol (b) baja medio tono",
+            explanation: "Las alteraciones modifican la altura de las notas. El sostenido (#) sube la nota medio tono, el bemol (b) la baja medio tono, y el becuadro (♮) cancela cualquier alteración previa."
+          },
+          {
+            title: "Armaduras",
+            tip: "Las alteraciones en la armadura afectan a todas las notas de esa altura",
+            explanation: "La armadura se coloca al inicio del pentagrama y contiene las alteraciones que afectan a todas las notas de esa altura durante toda la pieza, a menos que se cancelen con un becuadro."
+          },
+          {
+            title: "Ligaduras",
+            tip: "Las ligaduras conectan notas de la misma altura para sumar sus duraciones",
+            explanation: "Las ligaduras son líneas curvas que conectan notas de la misma altura. Indican que las notas se tocan como una sola nota cuya duración es la suma de todas las notas ligadas."
+          },
+          {
+            title: "Puntillos",
+            tip: "Un puntillo añade la mitad del valor de la figura original",
+            explanation: "Un puntillo colocado después de una figura rítmica añade la mitad del valor de esa figura. Por ejemplo, una negra con puntillo vale 1.5 tiempos (1 + 0.5)."
+          },
+          {
+            title: "Repeticiones",
+            tip: "Los signos de repetición indican que se debe repetir una sección",
+            explanation: "Los signos de repetición (||: y :||) indican que la música entre ellos debe repetirse. También existen casillas de primera y segunda vez para indicar finales alternativos."
+          }
+        ];
+        
+        this.currentIndex = 0;
+        this.viewedCards = new Set();
+        this.isFlipped = false;
+        this.init();
+      }
+
+      init() {
+        this.setupEventListeners();
+        this.renderCard();
+        this.updateProgress();
+      }
+
+      setupEventListeners() {
+        const shuffleBtn = document.getElementById('shuffle-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const flashcard = document.getElementById('flashcard');
+
+        shuffleBtn?.addEventListener('click', () => this.shuffleCards());
+        resetBtn?.addEventListener('click', () => this.resetCards());
+        prevBtn?.addEventListener('click', () => this.previousCard());
+        nextBtn?.addEventListener('click', () => this.nextCard());
+        flashcard?.addEventListener('click', () => this.flipCard());
+
+        // Navegación con teclado
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') {
+            this.previousCard();
+          } else if (e.key === 'ArrowRight') {
+            this.nextCard();
+          } else if (e.key === ' ') {
+            e.preventDefault();
+            this.flipCard();
+          }
+        });
+      }
+
+      renderCard() {
+        const card = this.flashcards[this.currentIndex];
+        document.getElementById('flashcard-title').textContent = card.title;
+        document.getElementById('flashcard-tip').textContent = card.tip;
+        document.getElementById('flashcard-explanation').textContent = card.explanation;
+        
+        this.viewedCards.add(this.currentIndex);
+        this.updateProgress();
+        this.updateNavigationButtons();
+      }
+
+      flipCard() {
+        const flashcard = document.getElementById('flashcard');
+        this.isFlipped = !this.isFlipped;
+        
+        if (this.isFlipped) {
+          flashcard.classList.add('flipped');
+        } else {
+          flashcard.classList.remove('flipped');
+        }
+      }
+
+      nextCard() {
+        if (this.currentIndex < this.flashcards.length - 1) {
+          this.currentIndex++;
+          this.isFlipped = false;
+          document.getElementById('flashcard').classList.remove('flipped');
+          this.renderCard();
+        }
+      }
+
+      previousCard() {
+        if (this.currentIndex > 0) {
+          this.currentIndex--;
+          this.isFlipped = false;
+          document.getElementById('flashcard').classList.remove('flipped');
+          this.renderCard();
+        }
+      }
+
+      shuffleCards() {
+        // Algoritmo Fisher-Yates para mezclar
+        for (let i = this.flashcards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [this.flashcards[i], this.flashcards[j]] = [this.flashcards[j], this.flashcards[i]];
+        }
+        
+        this.currentIndex = 0;
+        this.viewedCards.clear();
+        this.isFlipped = false;
+        document.getElementById('flashcard').classList.remove('flipped');
+        this.renderCard();
+      }
+
+      resetCards() {
+        this.currentIndex = 0;
+        this.viewedCards.clear();
+        this.isFlipped = false;
+        document.getElementById('flashcard').classList.remove('flipped');
+        this.renderCard();
+      }
+
+      updateProgress() {
+        const progress = ((this.currentIndex + 1) / this.flashcards.length) * 100;
+        document.getElementById('progress-fill').style.width = `${progress}%`;
+        document.getElementById('progress-text').textContent = `${this.currentIndex + 1} / ${this.flashcards.length}`;
+      }
+
+      updateNavigationButtons() {
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        
+        prevBtn.disabled = this.currentIndex === 0;
+        nextBtn.disabled = this.currentIndex === this.flashcards.length - 1;
+      }
+    }
+
+    let flashcardsManager;
+
+    function initFlashcards() {
+      flashcardsManager = new FlashcardsManager();
+    }
+
+    // ===== FUNCIONES DE LOS TIPS DIARIOS =====
+    class DailyTipsManager {
+      constructor() {
+        this.tips = {
+          before: [
+            "Prepara tu espacio de estudio: limpia tu mesa, ten agua cerca y elimina distracciones",
+            "Establece objetivos claros para tu sesión de estudio",
+            "Haz un breve calentamiento mental con ejercicios de respiración",
+            "Revisa tu agenda y prioriza las tareas más importantes",
+            "Prepara todos los materiales que necesitarás antes de empezar",
+            "Establece un horario específico y respétalo",
+            "Haz una lista de lo que quieres lograr hoy",
+            "Encuentra un lugar tranquilo y bien iluminado",
+            "Desconecta tu teléfono o ponlo en modo avión",
+            "Haz un pequeño ejercicio físico para activar tu mente",
+            "Medita por 5 minutos para centrar tu atención",
+            "Organiza tu material de estudio de forma lógica",
+            "Establece recompensas pequeñas para mantener la motivación",
+            "Visualiza el éxito de tu sesión de estudio",
+            "Haz un resumen mental de lo que vas a estudiar"
+          ],
+          during: [
+            "Usa la técnica Pomodoro: 25 minutos de estudio, 5 de descanso",
+            "Toma notas activas, no solo copies",
+            "Haz preguntas sobre el material mientras estudias",
+            "Usa mnemotécnicas para recordar información",
+            "Explica el contenido a ti mismo en voz alta",
+            "Crea mapas mentales para organizar ideas",
+            "Alterna entre diferentes materias para evitar el aburrimiento",
+            "Haz pausas regulares para mantener la concentración",
+            "Usa diferentes colores para resaltar información importante",
+            "Practica la lectura activa subrayando y anotando",
+            "Conecta nueva información con lo que ya sabes",
+            "Usa analogías para entender conceptos complejos",
+            "Haz resúmenes cada 30 minutos de estudio",
+            "Practica la autoevaluación constantemente",
+            "Mantén una postura correcta para evitar fatiga"
+          ],
+          exam: [
+            "Revisa tu material la noche anterior, pero no estudies hasta tarde",
+            "Prepara todo lo que necesitarás para el examen con anticipación",
+            "Duerme bien la noche anterior al examen",
+            "Desayuna algo ligero pero nutritivo",
+            "Llega al lugar del examen con tiempo de sobra",
+            "Respira profundamente antes de empezar el examen",
+            "Lee todas las instrucciones cuidadosamente",
+            "Comienza con las preguntas más fáciles",
+            "Gestiona tu tiempo durante el examen",
+            "Revisa tus respuestas antes de entregar",
+            "Mantén la calma si no sabes alguna respuesta",
+            "Usa todo el tiempo disponible para revisar",
+            "Confía en tu preparación y conocimientos",
+            "No te compares con otros estudiantes",
+            "Celebra tu esfuerzo independientemente del resultado"
+          ]
+        };
+        
+        this.currentCategory = 'before';
+        this.currentTipIndex = 0;
+        this.init();
+      }
+
+      init() {
+        this.setupEventListeners();
+        this.updateTipBasedOnDay();
+      }
+
+      setupEventListeners() {
+        const prevBtn = document.getElementById('prev-tip-btn');
+        const nextBtn = document.getElementById('next-tip-btn');
+        const categoryBtns = document.querySelectorAll('.category-btn');
+
+        prevBtn?.addEventListener('click', () => this.previousTip());
+        nextBtn?.addEventListener('click', () => this.nextTip());
+
+        categoryBtns.forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            this.setCategory(e.target.dataset.category);
+          });
+        });
+      }
+
+      setCategory(category) {
+        this.currentCategory = category;
+        this.currentTipIndex = 0;
+        
+        // Actualizar botones de categoría
+        document.querySelectorAll('.category-btn').forEach(btn => {
+          btn.classList.remove('active');
+        });
+        document.querySelector(`[data-category="${category}"]`).classList.add('active');
+        
+        // Actualizar título de categoría
+        const categoryTitles = {
+          before: 'Antes del Estudio',
+          during: 'Durante el Estudio',
+          exam: 'Día de Examen'
+        };
+        document.getElementById('current-category').textContent = categoryTitles[category];
+        
+        this.updateTipBasedOnDay();
+      }
+
+      updateTipBasedOnDay() {
+        const today = new Date();
+        const dayOfMonth = today.getDate();
+        
+        // Usar el día del mes para determinar qué tip mostrar
+        this.currentTipIndex = (dayOfMonth - 1) % this.tips[this.currentCategory].length;
+        
+        this.renderTip();
+        this.updateNavigationButtons();
+      }
+
+      previousTip() {
+        if (this.currentTipIndex > 0) {
+          this.currentTipIndex--;
+          this.renderTip();
+          this.updateNavigationButtons();
+        }
+      }
+
+      nextTip() {
+        if (this.currentTipIndex < this.tips[this.currentCategory].length - 1) {
+          this.currentTipIndex++;
+          this.renderTip();
+          this.updateNavigationButtons();
+        }
+      }
+
+      renderTip() {
+        const tip = this.tips[this.currentCategory][this.currentTipIndex];
+        document.getElementById('tip-text').textContent = tip;
+        document.getElementById('tip-number').textContent = this.currentTipIndex + 1;
+      }
+
+      updateNavigationButtons() {
+        const prevBtn = document.getElementById('prev-tip-btn');
+        const nextBtn = document.getElementById('next-tip-btn');
+        
+        prevBtn.disabled = this.currentTipIndex === 0;
+        nextBtn.disabled = this.currentTipIndex === this.tips[this.currentCategory].length - 1;
+      }
+    }
+
+    let dailyTipsManager;
+
+    function initDailyTips() {
+      dailyTipsManager = new DailyTipsManager();
+    }
+  </script>
+</body>
+</html>  
