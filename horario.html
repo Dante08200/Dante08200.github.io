@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Horario de Clases</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+      color: #333;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    h1 {
+      text-align: center;
+      color: #2c3e50;
+      margin-bottom: 2rem;
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    /* Navegación */
+    nav {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      display: flex;
+      gap: 8px;
+      z-index: 10000;
+    }
+
+    nav a {
+      padding: 0.5rem 0.9rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      border: 1px solid #ccc;
+      transition: all 0.3s ease;
+    }
+
+    nav a.active {
+      background: #007bff;
+      color: #fff;
+      border: 1px solid rgba(0,0,0,0.1);
+    }
+
+    nav a:not(.active) {
+      background: #f8f9fa;
+      color: #333;
+    }
+
+    nav a:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Formulario */
+    #form-container {
+      background: #f8f9fa;
+      border-radius: 15px;
+      padding: 2rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+      display: none;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #2c3e50;
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 0.8rem;
+      border: 2px solid #e1e8ed;
+      border-radius: 10px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      background: white;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    /* Sugerencias de color */
+    #color-suggestions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-top: 0.5rem;
+    }
+
+    .color-suggestion {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: all 0.3s ease;
+    }
+
+    .color-suggestion:hover,
+    .color-suggestion.selected {
+      border-color: #333;
+      transform: scale(1.1);
+    }
+
+    /* Botones */
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+    }
+
+    .btn {
+      padding: 0.8rem 2rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+    }
+
+    .btn-secondary {
+      background: #f8f9fa;
+      color: #6c757d;
+      border: 2px solid #e1e8ed;
+    }
+
+    .btn-secondary:hover {
+      background: #e9ecef;
+      border-color: #adb5bd;
+    }
+
+    #toggle-form-btn {
+      display: block;
+      margin: 0 auto 2rem;
+      background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      color: white;
+    }
+
+    /* Tabla de horario */
+    .table-container {
+      overflow-x: auto;
+      margin-bottom: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+    }
+
+    #horario-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 15px;
+      overflow: hidden;
+    }
+
+    #horario-table th {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    #horario-table td {
+      padding: 0.5rem;
+      border: 1px solid #e1e8ed;
+      text-align: center;
+      vertical-align: middle;
+      min-height: 60px;
+    }
+
+    .hour-col {
+      background: #f8f9fa !important;
+      font-weight: 600;
+      color: #2c3e50;
+      min-width: 120px;
+    }
+
+    .day-col {
+      min-width: 150px;
+    }
+
+    .hour-cell-content {
+      font-size: 0.9rem;
+      line-height: 1.2;
+    }
+
+    /* Bloques de clases */
+    .class-block {
+      padding: 0.8rem;
+      border-radius: 10px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      position: relative;
+      border: 2px solid rgba(0,0,0,0.1);
+      min-height: 50px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .class-block:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+    }
+
+    .noti-dot {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 10px;
+      height: 10px;
+      background: #dc3545;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.2); opacity: 0.7; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Burbujas de acciones */
+    .bubble-actions {
+      position: absolute;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      padding: 0.5rem;
+      display: flex;
+      gap: 0.5rem;
+      z-index: 1000;
+      min-width: 150px;
+    }
+
+    .bubble-actions.first-row {
+      top: 60px;
+    }
+
+    .bubble-actions button {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      background: #f8f9fa;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-size: 0.9rem;
+    }
+
+    .bubble-actions button:hover {
+      background: #e9ecef;
+      transform: translateY(-1px);
+    }
+
+    .bubble-triangle {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 8px solid white;
+    }
+
+    .bubble-actions.first-row .bubble-triangle {
+      top: -8px;
+      bottom: auto;
+      border-top: none;
+      border-bottom: 8px solid white;
+    }
+
+    /* Mensaje vacío */
+    .empty-msg {
+      text-align: center;
+      color: #6c757d;
+      font-size: 1.2rem;
+      margin: 3rem 0;
+      display: none;
+    }
+
+    /* Modal de pendientes */
+    .modal-pendientes-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2000;
+    }
+
+    .modal-pendientes {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      position: relative;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+    }
+
+    .close-modal-btn {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      background: none;
+      border: none;
+      font-size: 2rem;
+      cursor: pointer;
+      color: #6c757d;
+      transition: all 0.3s ease;
+    }
+
+    .close-modal-btn:hover {
+      color: #495057;
+      transform: scale(1.1);
+    }
+
+    .form-pendiente {
+      margin-bottom: 2rem;
+    }
+
+    .form-pendiente > div {
+      margin-bottom: 1rem;
+    }
+
+    .form-pendiente label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: #2c3e50;
+    }
+
+    .form-pendiente input {
+      width: 100%;
+      padding: 0.8rem;
+      border: 2px solid #e1e8ed;
+      border-radius: 10px;
+      font-size: 1rem;
+    }
+
+    .form-pendiente input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .pendientes-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .pendiente-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      border: 1px solid #e1e8ed;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .pendiente-item:hover {
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    }
+
+    .pendiente-item.completado {
+      opacity: 0.6;
+      text-decoration: line-through;
+    }
+
+    .pendiente-info {
+      flex: 1;
+    }
+
+    .pendiente-fecha {
+      font-size: 0.9rem;
+      color: #6c757d;
+    }
+
+    .pendiente-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .pendiente-actions button {
+      padding: 0.5rem;
+      border: none;
+      background: #f8f9fa;
+      border-radius: 5px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .pendiente-actions button:hover {
+      background: #e9ecef;
+    }
+
+    .pendiente-actions .eliminar-btn:hover {
+      background: #dc3545;
+      color: white;
+    }
+
+    .pendientes-empty {
+      text-align: center;
+      color: #6c757d;
+      font-style: italic;
+      padding: 2rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+        margin: 1rem;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      #horario-table {
+        font-size: 0.9rem;
+      }
+
+      .class-block {
+        padding: 0.5rem;
+        font-size: 0.9rem;
+      }
+
+      nav {
+        position: relative;
+        justify-content: center;
+        margin-bottom: 1rem;
+      }
+
+      .modal-pendientes {
+        margin: 1rem;
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav aria-label="Navegación">
+    <a href="inicio.html">Inicio</a>
+    <a href="horario.html" class="active">Horario</a>
+    <a href="pendientes.html">Pendientes</a>
+  </nav>
+
+  <div class="container">
+    <h1>Horario de Clases</h1>
+
+    <button class="btn btn-primary" id="toggle-form-btn" onclick="horarioManager?.toggleFormulario()">
+      Añadir materia
+    </button>
+
+    <div id="form-container">
+      <form id="clase-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="dia">Día:</label>
+            <select id="dia" required>
+              <option value="Lunes">Lunes</option>
+              <option value="Martes">Martes</option>
+              <option value="Miércoles">Miércoles</option>
+              <option value="Jueves">Jueves</option>
+              <option value="Viernes">Viernes</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="materia">Materia:</label>
+            <input type="text" id="materia" placeholder="Nombre de la materia" required autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label for="hora-inicio">Hora inicio:</label>
+            <input type="time" id="hora-inicio" required />
+          </div>
+
+          <div class="form-group">
+            <label for="hora-fin">Hora fin:</label>
+            <input type="time" id="hora-fin" required />
+          </div>
+
+          <div class="form-group">
+            <label for="color">Color:</label>
+            <input type="color" id="color" value="#FFCBCB" />
+            <div id="color-suggestions"></div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-secondary" id="cancelar-btn" onclick="horarioManager?.limpiarFormulario()" style="display: none;">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-primary" id="agregar-btn">
+            Agregar
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="table-container" id="table-container">
+      <div class="horario-table-responsive" id="horario-table-responsive">
+        <table id="horario-table" role="table" aria-label="Horario de clases"></table>
+      </div>
+    </div>
+    
+    <div class="empty-msg" id="empty-msg">No hay clases registradas.</div>
+    
+    <div id="bubble-root"></div>
+
+    <!-- Modal de pendientes -->
+    <div id="modal-pendientes-bg" class="modal-pendientes-bg" style="display:none;" role="dialog" aria-label="Gestión de pendientes">
+      <div class="modal-pendientes" id="modal-pendientes">
+        <button class="close-modal-btn" id="close-modal-pendientes" title="Cerrar" aria-label="Cerrar modal">&times;</button>
+        <h2 id="modal-pendientes-titulo">Pendientes</h2>
+        
+        <form class="form-pendiente" id="form-pendiente" novalidate>
+          <div>
+            <label for="input-pendiente-texto">Pendiente:</label>
+            <input type="text" id="input-pendiente-texto" placeholder="Nuevo pendiente..." autocomplete="off" required />
+          </div>
+          <div>
+            <label for="input-pendiente-fecha">Fecha:</label>
+            <input type="date" id="input-pendiente-fecha" required />
+          </div>
+          <div style="display: flex; gap: 0.8rem;">
+            <button type="submit" id="btn-agregar-pendiente">Agregar</button>
+            <button type="button" class="cancelar-btn" id="btn-cancelar-pendiente" style="display:none;">Cancelar</button>
+          </div>
+        </form>
+        
+        <ul class="pendientes-list" id="pendientes-list" role="list"></ul>
+        <div class="pendientes-empty" id="pendientes-empty">No hay pendientes para esta materia.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ===== CONSTANTES Y CONFIGURACIÓN =====
+    const CONFIG = {
+      DIAS: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"],
+      COLORES_SUGERIDOS: [
+        "#FFCBCB", "#FFF5BA", "#B5EAD7", "#C7CEEA", "#AFCBFF", "#FFDAC1",
+        "#E2F0CB", "#D5AAFF", "#FFE0F0", "#E0F7FA", "#F5F5F5"
+      ],
+      TIMEOUTS: {
+        LONG_PRESS: 700,
+        PENDIENTE_AUTO_DELETE: 2000
+      },
+      STORAGE_KEYS: {
+        CLASES: "horarioClases",
+        PENDIENTES: "pendientesPorMateria"
+      }
+    };
+
+    // ===== CLASE PRINCIPAL - HORARIO MANAGER =====
+    class HorarioManager {
+      constructor() {
+        this.clases = [];
+        this.pendientesPorMateria = {};
+        this.editando = false;
+        this.indiceEditando = null;
+        this.materiaActualPendientes = null;
+        this.editandoPendiente = false;
+        this.indicePendienteEditando = null;
+        
+        this.init();
+      }
+
+      init() {
+        this.cargarDatos();
+        this.setupEventListeners();
+        this.render();
+      }
+
+      // ===== GESTIÓN DE DATOS =====
+      cargarDatos() {
+        try {
+          const clasesData = localStorage.getItem(CONFIG.STORAGE_KEYS.CLASES);
+          const pendientesData = localStorage.getItem(CONFIG.STORAGE_KEYS.PENDIENTES);
+          
+          this.clases = clasesData ? JSON.parse(clasesData) : [];
+          this.pendientesPorMateria = pendientesData ? JSON.parse(pendientesData) : {};
+          
+          this.migrarPendientesAntiguos();
+        } catch (error) {
+          console.error("Error cargando datos:", error);
+          this.clases = [];
+          this.pendientesPorMateria = {};
+        }
+      }
+
+      guardarDatos() {
+        try {
+          localStorage.setItem(CONFIG.STORAGE_KEYS.CLASES, JSON.stringify(this.clases));
+          localStorage.setItem(CONFIG.STORAGE_KEYS.PENDIENTES, JSON.stringify(this.pendientesPorMateria));
+        } catch (error) {
+          console.error("Error guardando datos:", error);
+          this.mostrarNotificacion("Error al guardar datos", "error");
+        }
+      }
+
+      migrarPendientesAntiguos() {
+        let migrado = false;
+        this.clases.forEach(clase => {
+          if (clase.pendientes && Array.isArray(clase.pendientes) && clase.pendientes.length > 0) {
+            const nombre = clase.materia.trim();
+            if (!this.pendientesPorMateria[nombre]) {
+              this.pendientesPorMateria[nombre] = [];
+            }
+            clase.pendientes.forEach(pendiente => {
+              if (!this.pendientesPorMateria[nombre].some(p => 
+                p.texto === pendiente.texto && p.fecha === pendiente.fecha
+              )) {
+                this.pendientesPorMateria[nombre].push({...pendiente});
+                migrado = true;
+              }
+            });
+            delete clase.pendientes;
+          }
+        });
+        if (migrado) {
+          this.guardarDatos();
+        }
+      }
+
+      // ===== UTILIDADES =====
+      hora12(hora24) {
+        if (!hora24) return "";
+        const [h, m] = hora24.split(":").map(Number);
+        const sufijo = h >= 12 ? "p.m." : "a.m.";
+        let h12 = h % 12;
+        if (h12 === 0) h12 = 12;
+        return `${h12}:${m.toString().padStart(2, "0")} ${sufijo}`;
+      }
+
+      obtenerHoras() {
+        const horas = new Set();
+        this.clases.forEach(clase => {
+          horas.add(clase.horaInicio);
+          horas.add(clase.horaFin);
+        });
+        
+        const horasOrdenadas = Array.from(horas).sort();
+        const intervalos = [];
+        
+        for (let i = 0; i < horasOrdenadas.length - 1; i++) {
+          intervalos.push({
+            inicio: horasOrdenadas[i], 
+            fin: horasOrdenadas[i + 1]
+          });
+        }
+        
+        return intervalos;
+      }
+
+      haySolapamiento(nuevaClase, ignorarIndice = null) {
+        return this.clases.some((clase, idx) => {
+          if (ignorarIndice !== null && idx === ignorarIndice) return false;
+          if (clase.dia !== nuevaClase.dia) return false;
+          
+          return (
+            (nuevaClase.horaInicio < clase.horaFin) &&
+            (nuevaClase.horaFin > clase.horaInicio)
+          );
+        });
+      }
+
+      hayDuplicado(nuevaClase) {
+        const nombreMateria = nuevaClase.materia.trim();
+        return this.clases.some((clase, idx) =>
+          clase.dia === nuevaClase.dia &&
+          clase.materia.trim() === nombreMateria &&
+          (!this.editando || idx !== this.indiceEditando)
+        );
+      }
+
+      // ===== VALIDACIONES =====
+      validarClase(claseData) {
+        if (!claseData.materia?.trim()) {
+          this.mostrarNotificacion("El nombre de la materia es requerido", "error");
+          return false;
+        }
+
+        if (!claseData.horaInicio || !claseData.horaFin) {
+          this.mostrarNotificacion("Las horas de inicio y fin son requeridas", "error");
+          return false;
+        }
+
+        if (claseData.horaFin <= claseData.horaInicio) {
+          this.mostrarNotificacion("La hora de fin debe ser posterior a la de inicio", "error");
+          return false;
+        }
+
+        if (this.haySolapamiento(claseData, this.editando ? this.indiceEditando : null)) {
+          this.mostrarNotificacion("Ya existe una materia en ese horario", "error");
+          return false;
+        }
+
+        if (this.hayDuplicado(claseData)) {
+          this.mostrarNotificacion("Ya existe una materia con ese nombre en ese día", "error");
+          return false;
+        }
+
+        return true;
+      }
+
+      // ===== GESTIÓN DE CLASES =====
+      agregarClase(claseData) {
+        if (!this.validarClase(claseData)) return false;
+
+        const nuevaClase = {
+          dia: claseData.dia,
+          materia: claseData.materia.trim(),
+          horaInicio: claseData.horaInicio,
+          horaFin: claseData.horaFin,
+          color: claseData.color
+        };
+
+        if (this.editando && this.indiceEditando !== null) {
+          this.clases[this.indiceEditando] = nuevaClase;
+        } else {
+          this.clases.push(nuevaClase);
+        }
+
+        this.guardarDatos();
+        this.render();
+        this.limpiarFormulario();
+        
+        // Ocultar el formulario después de guardar
+        const formContainer = document.getElementById("form-container");
+        const toggleBtn = document.getElementById("toggle-form-btn");
+        
+        if (formContainer) formContainer.style.display = "none";
+        if (toggleBtn) toggleBtn.textContent = "Añadir materia";
+        
+        this.mostrarNotificacion(
+          this.editando ? "Clase actualizada correctamente" : "Clase agregada correctamente", 
+          "success"
+        );
+        
+        return true;
+      }
+
+      editarClase(index) {
+        const clase = this.clases[index];
+        if (!clase) return;
+
+        // Abrir el formulario si está oculto
+        const formContainer = document.getElementById("form-container");
+        const toggleBtn = document.getElementById("toggle-form-btn");
+        
+        if (formContainer && formContainer.style.display === "none") {
+          formContainer.style.display = "block";
+          if (toggleBtn) toggleBtn.textContent = "Ocultar";
+        }
+
+        this.fillFormulario(clase);
+        this.editando = true;
+        this.indiceEditando = index;
+        this.actualizarUIFormulario();
+        
+        // Scroll automático al formulario
+        if (formContainer) {
+          formContainer.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'start' 
+          });
+        }
+      }
+
+      eliminarClase(index) {
+        const clase = this.clases[index];
+        if (!clase) return;
+
+        if (confirm(`¿Eliminar la materia "${clase.materia}" del horario?`)) {
+          this.clases.splice(index, 1);
+          this.guardarDatos();
+          this.render();
+          this.limpiarFormulario();
+          this.mostrarNotificacion("Clase eliminada correctamente", "success");
+        }
+      }
+
+      // ===== GESTIÓN DE PENDIENTES =====
+      agregarPendiente(texto, fecha) {
+        if (!this.materiaActualPendientes) return false;
+
+        const pendiente = { texto: texto.trim(), fecha, completado: false };
+        
+        if (!this.pendientesPorMateria[this.materiaActualPendientes]) {
+          this.pendientesPorMateria[this.materiaActualPendientes] = [];
+        }
+
+        if (this.editandoPendiente && this.indicePendienteEditando !== null) {
+          this.pendientesPorMateria[this.materiaActualPendientes][this.indicePendienteEditando] = pendiente;
+        } else {
+          this.pendientesPorMateria[this.materiaActualPendientes].push(pendiente);
+        }
+
+        this.guardarDatos();
+        this.renderPendientes();
+        this.render();
+        this.limpiarFormularioPendiente();
+        
+        return true;
+      }
+
+      editarPendiente(index) {
+        if (!this.materiaActualPendientes) return;
+        
+        const pendiente = this.pendientesPorMateria[this.materiaActualPendientes][index];
+        if (!pendiente) return;
+
+        this.fillFormularioPendiente(pendiente);
+        this.editandoPendiente = true;
+        this.indicePendienteEditando = index;
+        this.actualizarUIPendiente();
+      }
+
+      eliminarPendiente(index) {
+        if (!this.materiaActualPendientes) return;
+        
+        const pendiente = this.pendientesPorMateria[this.materiaActualPendientes][index];
+        if (!pendiente) return;
+
+        if (confirm(`¿Eliminar el pendiente "${pendiente.texto}"?`)) {
+          this.pendientesPorMateria[this.materiaActualPendientes].splice(index, 1);
+          this.guardarDatos();
+          this.renderPendientes();
+          this.render();
+          this.mostrarNotificacion("Pendiente eliminado", "success");
+        }
+      }
+
+      togglePendiente(index) {
+        if (!this.materiaActualPendientes) return;
+        
+        const pendiente = this.pendientesPorMateria[this.materiaActualPendientes][index];
+        if (!pendiente) return;
+
+        pendiente.completado = !pendiente.completado;
+        this.guardarDatos();
+        this.render();
+
+        if (pendiente.completado) {
+          setTimeout(() => {
+            if (pendiente.completado) {
+              this.pendientesPorMateria[this.materiaActualPendientes].splice(index, 1);
+              this.guardarDatos();
+              this.renderPendientes();
+              this.render();
+            }
+          }, CONFIG.TIMEOUTS.PENDIENTE_AUTO_DELETE);
+        }
+      }
+
+      // ===== RENDERIZADO =====
+      render() {
+        this.renderHorario();
+        this.renderColorSugerencias();
+        this.actualizarUI();
+      }
+
+      renderHorario(tablaDestino = document.getElementById("horario-table")) {
+        if (!tablaDestino) return;
+
+        tablaDestino.innerHTML = "";
+        const emptyMsg = document.getElementById("empty-msg");
+
+        if (this.clases.length === 0) {
+          tablaDestino.style.display = "none";
+          if (emptyMsg) emptyMsg.style.display = "block";
+          return;
+        }
+
+        tablaDestino.style.display = "table";
+        if (emptyMsg) emptyMsg.style.display = "none";
+
+        const intervalos = this.obtenerHoras();
+        
+        // Crear encabezado
+        let thead = "<tr><th class='hour-col'>Hora</th>";
+        CONFIG.DIAS.forEach(dia => thead += `<th class='day-col'>${dia}</th>`);
+        thead += "</tr>";
+        tablaDestino.innerHTML += thead;
+
+        // Crear filas
+        intervalos.forEach(intervalo => {
+          const hayMateriaEnIntervalo = this.clases.some(clase =>
+            clase.horaInicio < intervalo.fin && clase.horaFin > intervalo.inicio
+          );
+          
+          if (!hayMateriaEnIntervalo) return;
+
+          let fila = `<tr><td class="hour-col"><div class="hour-cell-content">${this.hora12(intervalo.inicio)}<br>- ${this.hora12(intervalo.fin)}</div></td>`;
+          
+          CONFIG.DIAS.forEach(dia => {
+            const clase = this.clases.find(c =>
+              c.dia === dia &&
+              c.horaInicio <= intervalo.inicio &&
+              c.horaFin > intervalo.inicio
+            );
+
+            if (clase && clase.horaInicio === intervalo.inicio) {
+              const rowspan = this.calcularRowspan(intervalo, clase, intervalos);
+              const hayPendienteActivo = this.tienePendientesActivos(clase.materia);
+              
+              fila += `<td rowspan="${rowspan}">
+                <div class="class-block" style="background:${clase.color};" 
+                     title="${clase.materia}" data-clase-index="${this.clases.indexOf(clase)}">
+                  ${clase.materia}
+                  ${hayPendienteActivo ? '<span class="noti-dot"></span>' : ''}
+                </div>
+              </td>`;
+            } else if (this.clases.some(c =>
+              c.dia === dia &&
+              c.horaInicio < intervalo.inicio &&
+              c.horaFin > intervalo.inicio
+            )) {
+              // Celda ocupada por rowspan
+            } else {
+              fila += "<td></td>";
+            }
+          });
+          
+          fila += "</tr>";
+          tablaDestino.innerHTML += fila;
+        });
+
+        // Configurar eventos para bloques de clase
+        if (tablaDestino === document.getElementById("horario-table")) {
+          this.configurarEventosClases();
+        }
+      }
+
+      calcularRowspan(intervalo, clase, intervalos) {
+        let rowspan = 1;
+        const indexInicial = intervalos.indexOf(intervalo);
+        
+        for (let i = indexInicial + 1; i < intervalos.length; i++) {
+          if (
+            clase.horaFin > intervalos[i].inicio &&
+            clase.horaInicio < intervalos[i].fin &&
+            clase.dia === clase.dia
+          ) {
+            const hayMateriaEnSiguiente = this.clases.some(c2 =>
+              c2.horaInicio < intervalos[i].fin &&
+              c2.horaFin > intervalos[i].inicio
+            );
+            
+            if (hayMateriaEnSiguiente) {
+              rowspan++;
+            } else {
+              break;
+            }
+          } else {
+            break;
+          }
+        }
+        
+        return rowspan;
+      }
+
+      tienePendientesActivos(nombreMateria) {
+        const pendientes = this.pendientesPorMateria[nombreMateria.trim()] || [];
+        return pendientes.some(p => !p.completado);
+      }
+
+      renderColorSugerencias() {
+        const colorSuggestionsDiv = document.getElementById("color-suggestions");
+        if (!colorSuggestionsDiv) return;
+
+        colorSuggestionsDiv.innerHTML = "";
+        const colorInput = document.getElementById("color");
+        
+        CONFIG.COLORES_SUGERIDOS.forEach(color => {
+          const div = document.createElement("div");
+          div.className = "color-suggestion";
+          div.style.background = color;
+          div.title = color;
+          
+          if (colorInput && colorInput.value === color) {
+            div.classList.add("selected");
+          }
+          
+          div.onclick = () => {
+            if (colorInput) {
+              colorInput.value = color;
+              this.renderColorSugerencias();
+            }
+          };
+          
+          colorSuggestionsDiv.appendChild(div);
+        });
+      }
+
+      renderPendientes() {
+        if (!this.materiaActualPendientes) return;
+
+        const pendientesList = document.getElementById("pendientes-list");
+        const pendientesEmpty = document.getElementById("pendientes-empty");
+        
+        if (!pendientesList || !pendientesEmpty) return;
+
+        pendientesList.innerHTML = "";
+        const pendientes = this.pendientesPorMateria[this.materiaActualPendientes] || [];
+
+        if (pendientes.length === 0) {
+          pendientesEmpty.style.display = "block";
+          return;
+        }
+
+        pendientesEmpty.style.display = "none";
+
+        pendientes.forEach((pendiente, idx) => {
+          const li = document.createElement("li");
+          li.className = "pendiente-item" + (pendiente.completado ? " completado" : "");
+          
+          li.innerHTML = `
+            <input type="checkbox" ${pendiente.completado ? "checked" : ""} aria-label="Marcar completado" />
+            <div class="pendiente-info">
+              <span>${pendiente.texto}</span>
+              <span class="pendiente-fecha">Fecha: ${pendiente.fecha}</span>
+            </div>
+            <div class="pendiente-actions">
+              <button type="button" title="Editar" onclick="horarioManager.editarPendiente(${idx})">✏️</button>
+              <button type="button" class="eliminar-btn" title="Eliminar" onclick="horarioManager.eliminarPendiente(${idx})">🗑️</button>
+            </div>
+          `;
+
+          const checkbox = li.querySelector('input[type="checkbox"]');
+          checkbox.onchange = () => this.togglePendiente(idx);
+          
+          pendientesList.appendChild(li);
+        });
+      }
+
+      // ===== CONFIGURACIÓN DE EVENTOS =====
+      setupEventListeners() {
+        this.setupFormularioEventos();
+        this.setupPendientesEventos();
+      }
+
+      setupFormularioEventos() {
+        const form = document.getElementById("clase-form");
+        if (!form) return;
+
+        form.onsubmit = (e) => {
+          e.preventDefault();
+          this.procesarFormulario();
+        };
+
+        const cancelarBtn = document.getElementById("cancelar-btn");
+        if (cancelarBtn) {
+          cancelarBtn.onclick = () => this.limpiarFormulario();
+        }
+
+        const toggleFormBtn = document.getElementById("toggle-form-btn");
+        if (toggleFormBtn) {
+          toggleFormBtn.onclick = () => this.toggleFormulario();
+        }
+      }
+
+      setupPendientesEventos() {
+        const formPendiente = document.getElementById("form-pendiente");
+        if (formPendiente) {
+          formPendiente.onsubmit = (e) => {
+            e.preventDefault();
+            this.procesarFormularioPendiente();
+          };
+        }
+
+        const closeModalBtn = document.getElementById("close-modal-pendientes");
+        if (closeModalBtn) {
+          closeModalBtn.onclick = () => this.cerrarModalPendientes();
+        }
+
+        const btnCancelarPendiente = document.getElementById("btn-cancelar-pendiente");
+        if (btnCancelarPendiente) {
+          btnCancelarPendiente.onclick = () => this.limpiarFormularioPendiente();
+        }
+
+        // Cerrar modal con Escape
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && this.isModalPendientesAbierto()) {
+            this.cerrarModalPendientes();
+          }
+        });
+
+        // Cerrar modal haciendo clic fuera
+        const modalBg = document.getElementById("modal-pendientes-bg");
+        if (modalBg) {
+          modalBg.addEventListener("click", (e) => {
+            if (e.target === modalBg) {
+              this.cerrarModalPendientes();
+            }
+          });
+        }
+      }
+
+      configurarEventosClases() {
+        setTimeout(() => {
+          document.querySelectorAll('.class-block').forEach((block) => {
+            let timer = null;
+            let touchMoved = false;
+            let longPressTriggered = false;
+            let bubbleShown = false;
+            let clickHandled = false;
+
+            const mostrarBurbuja = (ev) => {
+              longPressTriggered = true;
+              bubbleShown = true;
+              clickHandled = true;
+              this.ocultarBurbujas();
+              
+              const bubble = document.createElement('div');
+              bubble.className = 'bubble-actions';
+              
+              // Detectar si es la primera fila
+              const row = block.closest('tr');
+              const isFirstRow = row && row.rowIndex === 1;
+              
+              if (isFirstRow) {
+                bubble.classList.add('first-row');
+              }
+              
+              bubble.innerHTML = `
+                <button type="button" data-action="editar"><span>✏️</span> Editar</button>
+                <button type="button" data-action="eliminar"><span>🗑️</span> Eliminar</button>
+                <div class="bubble-triangle"></div>
+              `;
+              
+              block.appendChild(bubble);
+
+              bubble.querySelector('[data-action="editar"]').onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                this.editarClase(Number(block.dataset.claseIndex));
+                this.ocultarBurbujas();
+                bubbleShown = false;
+                clickHandled = true;
+              };
+              
+              bubble.querySelector('[data-action="eliminar"]').onclick = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                this.eliminarClase(Number(block.dataset.claseIndex));
+                this.ocultarBurbujas();
+                bubbleShown = false;
+                clickHandled = true;
+              };
+
+              setTimeout(() => {
+                document.addEventListener('mousedown', this.clickOutsideBurbuja, { once: true });
+                document.addEventListener('touchstart', this.clickOutsideBurbuja, { once: true });
+              }, 10);
+            };
+
+            // Long press para menú burbuja
+            block.addEventListener('touchstart', (e) => {
+              touchMoved = false;
+              longPressTriggered = false;
+              clickHandled = false;
+              timer = setTimeout(() => { 
+                if (!touchMoved) mostrarBurbuja(e); 
+              }, CONFIG.TIMEOUTS.LONG_PRESS);
+            }, {passive: true});
+            
+            block.addEventListener('touchmove', (e) => {
+              touchMoved = true;
+              clearTimeout(timer);
+            }, {passive: true});
+            
+            block.addEventListener('touchend', (e) => {
+              clearTimeout(timer);
+              setTimeout(() => { 
+                longPressTriggered = false; 
+              }, 150);
+            }, {passive: true});
+            
+            block.addEventListener('mousedown', (e) => {
+              longPressTriggered = false;
+              clickHandled = false;
+              timer = setTimeout(() => { mostrarBurbuja(e); }, CONFIG.TIMEOUTS.LONG_PRESS);
+            });
+            
+            block.addEventListener('mouseup', (e) => {
+              clearTimeout(timer);
+              setTimeout(() => { 
+                longPressTriggered = false; 
+              }, 150);
+            });
+            
+            block.addEventListener('mouseleave', (e) => {
+              clearTimeout(timer);
+            });
+
+            // Click/tap corto para abrir pendientes
+            const handleClick = (e) => {
+              // Verificar si la burbuja está visible
+              const existingBubble = block.querySelector('.bubble-actions');
+              if (existingBubble) {
+                return; // Si hay burbuja visible, no hacer nada
+              }
+              
+              if (longPressTriggered || bubbleShown || clickHandled) {
+                longPressTriggered = false;
+                clickHandled = false;
+                return;
+              }
+              this.abrirModalPendientes(block.textContent.trim());
+            };
+
+            block.addEventListener('click', handleClick);
+            block.addEventListener('touchend', (e) => {
+              // Verificar si la burbuja está visible
+              const existingBubble = block.querySelector('.bubble-actions');
+              if (existingBubble) {
+                return; // Si hay burbuja visible, no hacer nada
+              }
+              
+              if (touchMoved || longPressTriggered || bubbleShown || clickHandled) {
+                longPressTriggered = false;
+                clickHandled = false;
+                return;
+              }
+              this.abrirModalPendientes(block.textContent.trim());
+            }, {passive: true});
+          });
+        }, 50);
+      }
+
+      ocultarBurbujas() {
+        document.querySelectorAll('.bubble-actions').forEach(b => {
+          b.remove();
+        });
+      }
+
+      clickOutsideBurbuja = (ev) => {
+        if (!ev.target.closest('.bubble-actions')) {
+          this.ocultarBurbujas();
+        }
+      };
+
+      // ===== PROCESAMIENTO DE FORMULARIOS =====
+      procesarFormulario() {
+        const formData = this.obtenerDatosFormulario();
+        if (formData) {
+          this.agregarClase(formData);
+        }
+      }
+
+      procesarFormularioPendiente() {
+        const texto = document.getElementById("input-pendiente-texto")?.value?.trim();
+        const fecha = document.getElementById("input-pendiente-fecha")?.value;
+        
+        if (!texto || !fecha) {
+          this.mostrarNotificacion("Completa el texto y la fecha", "error");
+          return;
+        }
+
+        this.agregarPendiente(texto, fecha);
+      }
+
+      obtenerDatosFormulario() {
+        const dia = document.getElementById("dia")?.value;
+        const materia = document.getElementById("materia")?.value?.trim();
+        const horaInicio = document.getElementById("hora-inicio")?.value;
+        const horaFin = document.getElementById("hora-fin")?.value;
+        const color = document.getElementById("color")?.value;
+
+        return { dia, materia, horaInicio, horaFin, color };
+      }
+
+      // ===== GESTIÓN DE FORMULARIOS =====
+      fillFormulario(clase) {
+        const diaInput = document.getElementById("dia");
+        const materiaInput = document.getElementById("materia");
+        const horaInicioInput = document.getElementById("hora-inicio");
+        const horaFinInput = document.getElementById("hora-fin");
+        const colorInput = document.getElementById("color");
+
+        if (diaInput) diaInput.value = clase.dia;
+        if (materiaInput) materiaInput.value = clase.materia;
+        if (horaInicioInput) horaInicioInput.value = clase.horaInicio;
+        if (horaFinInput) horaFinInput.value = clase.horaFin;
+        if (colorInput) colorInput.value = clase.color;
+      }
+
+      fillFormularioPendiente(pendiente) {
+        const textoInput = document.getElementById("input-pendiente-texto");
+        const fechaInput = document.getElementById("input-pendiente-fecha");
+        
+        if (textoInput) textoInput.value = pendiente.texto;
+        if (fechaInput) fechaInput.value = pendiente.fecha;
+      }
+
+      limpiarFormulario() {
+        const form = document.getElementById("clase-form");
+        if (form) form.reset();
+        
+        const colorInput = document.getElementById("color");
+        if (colorInput) colorInput.value = "#FFCBCB";
+        
+        this.editando = false;
+        this.indiceEditando = null;
+        
+        // Ocultar el formulario al cancelar
+        const formContainer = document.getElementById("form-container");
+        const toggleBtn = document.getElementById("toggle-form-btn");
+        
+        if (formContainer) formContainer.style.display = "none";
+        if (toggleBtn) toggleBtn.textContent = "Añadir materia";
+        
+        this.actualizarUIFormulario();
+        this.renderColorSugerencias();
+      }
+
+      limpiarFormularioPendiente() {
+        const textoInput = document.getElementById("input-pendiente-texto");
+        const fechaInput = document.getElementById("input-pendiente-fecha");
+        
+        if (textoInput) textoInput.value = "";
+        if (fechaInput) fechaInput.value = "";
+        
+        this.editandoPendiente = false;
+        this.indicePendienteEditando = null;
+        
+        this.actualizarUIPendiente();
+      }
+
+      // ===== ACTUALIZACIÓN DE UI =====
+      actualizarUI() {
+        this.actualizarUIFormulario();
+        this.actualizarUIPendiente();
+      }
+
+      actualizarUIFormulario() {
+        const agregarBtn = document.getElementById("agregar-btn");
+        const cancelarBtn = document.getElementById("cancelar-btn");
+        
+        if (agregarBtn) {
+          agregarBtn.textContent = this.editando ? "Guardar" : "Agregar";
+        }
+        
+        if (cancelarBtn) {
+          cancelarBtn.style.display = this.editando ? "inline-block" : "none";
+        }
+      }
+
+      actualizarUIPendiente() {
+        const btnAgregar = document.getElementById("btn-agregar-pendiente");
+        const btnCancelar = document.getElementById("btn-cancelar-pendiente");
+        
+        if (btnAgregar) {
+          btnAgregar.textContent = this.editandoPendiente ? "Guardar" : "Agregar";
+        }
+        
+        if (btnCancelar) {
+          btnCancelar.style.display = this.editandoPendiente ? "inline-block" : "none";
+        }
+      }
+
+      toggleFormulario() {
+        const formContainer = document.getElementById("form-container");
+        const toggleBtn = document.getElementById("toggle-form-btn");
+        
+        if (!formContainer || !toggleBtn) return;
+        
+        const visible = formContainer.style.display !== "none";
+        formContainer.style.display = visible ? "none" : "block";
+        toggleBtn.textContent = visible ? "Añadir materia" : "Ocultar";
+      }
+
+      // ===== GESTIÓN DE MODALES =====
+      abrirModalPendientes(nombreMateria) {
+        this.materiaActualPendientes = nombreMateria;
+        this.editandoPendiente = false;
+        this.indicePendienteEditando = null;
+        
+        const titulo = document.getElementById("modal-pendientes-titulo");
+        if (titulo) titulo.textContent = `Pendientes - ${nombreMateria}`;
+        
+        this.limpiarFormularioPendiente();
+        this.renderPendientes();
+        
+        const modal = document.getElementById("modal-pendientes-bg");
+        if (modal) modal.style.display = "flex";
+        
+        setTimeout(() => {
+          const input = document.getElementById("input-pendiente-texto");
+          if (input) input.focus();
+        }, 100);
+      }
+
+      cerrarModalPendientes() {
+        const modal = document.getElementById("modal-pendientes-bg");
+        if (modal) modal.style.display = "none";
+        
+        this.materiaActualPendientes = null;
+        this.editandoPendiente = false;
+        this.indicePendienteEditando = null;
+      }
+
+      isModalPendientesAbierto() {
+        const modal = document.getElementById("modal-pendientes-bg");
+        return modal && modal.style.display === "flex";
+      }
+
+      // ===== NOTIFICACIONES =====
+      mostrarNotificacion(mensaje, tipo = "info") {
+        // Implementación básica - se puede mejorar con toast notifications
+        console.log(`${tipo.toUpperCase()}: ${mensaje}`);
+        
+        // Por ahora usamos alert, pero se puede reemplazar con un sistema de notificaciones más elegante
+        if (tipo === "error") {
+          alert(mensaje);
+        }
+      }
+    }
+
+    // ===== INICIALIZACIÓN =====
+    let horarioManager;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      horarioManager = new HorarioManager();
+    });
+
+    // ===== EXPOSICIÓN GLOBAL PARA COMPATIBILIDAD =====
+    window.horarioManager = horarioManager;
+    window.editarClase = (index) => horarioManager?.editarClase(index);
+    window.eliminarClase = (index) => horarioManager?.eliminarClase(index);
+    window.editarPendiente = (index) => horarioManager?.editarPendiente(index);
+    window.eliminarPendiente = (index) => horarioManager?.eliminarPendiente(index);
+  </script>
+</body>
+</html>

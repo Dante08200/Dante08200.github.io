@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Checklist de Pendientes</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f6f8;
+      padding: 2rem;
+      margin: 0;
+      position: relative;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    .form {
+      display: none;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: center;
+      margin-bottom: 2rem;
+      margin-top: 1rem;
+      background: #fff;
+      padding: 1rem 2rem;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .form label {
+      font-size: 1rem;
+      color: #333;
+      margin-right: 0.5rem;
+    }
+
+    input, select, button {
+      padding: 0.5rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+
+    .form button {
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+      border: none;
+      margin-left: 0.5rem;
+    }
+
+    .form button:hover {
+      background-color: #0056b3;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    li {
+      padding: 1rem;
+      margin-bottom: 0.75rem;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 6px solid transparent;
+      transition: opacity 0.5s, background 0.3s;
+      opacity: 1;
+      background: #fff;
+    }
+
+    /* Fondo suave según prioridad */
+    li[data-priority="Alta"] {
+      background: rgba(220, 53, 69, 0.15);
+      border-color: #dc3545;
+    }
+    li[data-priority="Media"] {
+      background: rgba(255, 193, 7, 0.15);
+      border-color: #ffc107;
+    }
+    li[data-priority="Baja"] {
+      background: rgba(40, 167, 69, 0.15);
+      border-color: #28a745;
+    }
+
+    .completed {
+      text-decoration: line-through;
+      opacity: 0.5 !important;
+      background: #e9ecef !important;
+    }
+
+    .vencida {
+      background: rgba(220, 53, 69, 0.25) !important;
+      border-color: #dc3545 !important;
+      position: relative;
+    }
+    .vencida .vencida-label {
+      color: #dc3545;
+      font-weight: bold;
+      margin-left: 0.5rem;
+    }
+
+    .task-info {
+      flex: 1;
+      padding: 0 1rem;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .date-label {
+      font-size: 0.9rem;
+      color: #666;
+    }
+
+    .empty-message {
+      text-align: center;
+      color: #888;
+      font-size: 1.1rem;
+      margin-top: 2rem;
+    }
+
+    /* Botón flotante "+" */
+    .add-btn {
+      position: fixed;
+      bottom: 30px;
+      right: 30px;
+      background-color: #007bff;
+      color: white;
+      font-size: 2rem;
+      border: none;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.3s;
+      z-index: 100;
+    }
+
+    .add-btn:hover {
+      background-color: #0056b3;
+    }
+
+    #deshacer-div {
+      position: fixed;
+      bottom: 100px;
+      right: 30px;
+      background: #ffc107;
+      color: #333;
+      padding: 1rem 2rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      z-index: 1000;
+      display: none;
+    }
+    #deshacer-div button {
+      background: #fff;
+      color: #333;
+      border: 1px solid #ccc;
+      margin-left: 1rem;
+      border-radius: 5px;
+      padding: 0.3rem 1rem;
+      cursor: pointer;
+    }
+    #deshacer-div button:hover {
+      background: #f4f6f8;
+    }
+  </style>
+</head>
+<body>
+
+  <nav aria-label="Navegación" style="position: fixed; top: 20px; left: 20px; display: flex; gap: 8px; z-index: 10000;">
+    <a href="inicio.html" style="padding: 0.5rem 0.9rem; border-radius: 10px; background: #f8f9fa; color: #333; text-decoration: none; font-weight: 600; border: 1px solid #ccc;">Inicio</a>
+    <a href="horario.html" style="padding: 0.5rem 0.9rem; border-radius: 10px; background: #f8f9fa; color: #333; text-decoration: none; font-weight: 600; border: 1px solid #ccc;">Horario</a>
+    <a href="pendientes.html" style="padding: 0.5rem 0.9rem; border-radius: 10px; background: #007bff; color: #fff; text-decoration: none; font-weight: 600; border: 1px solid rgba(0,0,0,0.1);">Pendientes</a>
+  </nav>
+
+  <h1>Lista de Pendientes</h1>
+
+  <div class="form" id="formulario">
+    <label for="task-input">Nombre:</label>
+    <input type="text" id="task-input" placeholder="Nombre del pendiente" autocomplete="off" />
+    <label for="priority-input">Prioridad:</label>
+    <select id="priority-input">
+      <option value="Alta">Alta</option>
+      <option value="Media">Media</option>
+      <option value="Baja">Baja</option>
+    </select>
+    <label for="date-input">Fecha:</label>
+    <input type="date" id="date-input" />
+    <button id="agregar-btn" onclick="agregarTarea()">Agregar</button>
+    <button id="cancelar-btn" type="button" onclick="cancelarEdicion()" style="display:none;">Cancelar</button>
+  </div>
+
+  <ul id="task-list"></ul>
+  <div id="empty-msg" class="empty-message">No tienes ningún pendiente.</div>
+
+  <button class="add-btn" onclick="toggleFormulario()">＋</button>
+  <div id="deshacer-div"></div>
+  
+  <script>
+    const lista = document.getElementById("task-list");
+    const emptyMsg = document.getElementById("empty-msg");
+    const formulario = document.getElementById("formulario");
+    const inputNombre = document.getElementById("task-input");
+    const inputPrioridad = document.getElementById("priority-input");
+    const inputFecha = document.getElementById("date-input");
+    const btnAgregar = document.getElementById("agregar-btn");
+    const btnCancelar = document.getElementById("cancelar-btn");
+    const deshacerDiv = document.getElementById("deshacer-div");
+
+    let tareas = [];
+    let editando = false;
+    let indiceEditando = null;
+    let timeoutDeshacer = null;
+    let tareaEliminada = null;
+    let indexEliminado = null;
+
+    function guardarTareas() {
+      localStorage.setItem("tareasEstudio", JSON.stringify(tareas));
+    }
+
+    function cargarTareas() {
+      const datos = localStorage.getItem("tareasEstudio");
+      if (datos) {
+        tareas = JSON.parse(datos);
+        ordenarYMostrarTareas();
+      }
+    }
+
+    function toggleFormulario(edit = false) {
+      formulario.style.display = formulario.style.display === "flex" ? "none" : "flex";
+      if (formulario.style.display === "flex") {
+        setTimeout(() => inputNombre.focus(), 100);
+        if (!edit) {
+          limpiarFormulario();
+        }
+      }
+    }
+
+    function limpiarFormulario() {
+      inputNombre.value = "";
+      inputPrioridad.value = "Alta";
+      inputFecha.value = "";
+      btnAgregar.textContent = "Agregar";
+      btnCancelar.style.display = "none";
+      editando = false;
+      indiceEditando = null;
+    }
+
+    function agregarTarea() {
+      const nombre = inputNombre.value.trim();
+      const prioridad = inputPrioridad.value;
+      const fecha = inputFecha.value;
+      const hoy = new Date();
+      hoy.setHours(0,0,0,0);
+      const fechaTarea = new Date(fecha);
+      if (!nombre || !fecha) {
+        alert("Por favor completa todos los campos.");
+        return;
+      }
+      if (fechaTarea < hoy) {
+        alert("La fecha no puede ser anterior a hoy.");
+        return;
+      }
+      if (editando && indiceEditando !== null) {
+        tareas[indiceEditando] = { nombre, prioridad, fecha, completada: false };
+      } else {
+        tareas.push({ nombre, prioridad, fecha, completada: false });
+      }
+      guardarTareas();
+      ordenarYMostrarTareas();
+      limpiarFormulario();
+      formulario.style.display = "none";
+    }
+
+    function cancelarEdicion() {
+      limpiarFormulario();
+      formulario.style.display = "none";
+    }
+
+    function ordenarYMostrarTareas() {
+      const hoy = new Date();
+      hoy.setHours(0,0,0,0);
+
+      // Filtrar y ordenar tareas vencidas (no completadas)
+      const vencidas = tareas
+        .filter(t => new Date(t.fecha) < hoy && !t.completada)
+        .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+      // Filtrar y ordenar tareas no vencidas (no completadas)
+      const noVencidas = tareas
+        .filter(t => (new Date(t.fecha) >= hoy) && !t.completada)
+        .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+      // Filtrar tareas completadas (para mostrar temporalmente)
+      const completadas = tareas
+        .filter(t => t.completada)
+        .sort((a, b) => new Date(a.fecha) - new Date(b.fecha));
+
+      lista.innerHTML = "";
+      if (tareas.length === 0) {
+        emptyMsg.style.display = "block";
+        return;
+      }
+      emptyMsg.style.display = "none";
+
+      // Renderizar vencidas primero
+      vencidas.forEach((tarea, index) => renderTarea(tarea, tareas.indexOf(tarea), true));
+      // Luego no vencidas
+      noVencidas.forEach((tarea, index) => renderTarea(tarea, tareas.indexOf(tarea), false));
+      // Finalmente completadas (temporalmente visibles)
+      completadas.forEach((tarea, index) => renderTarea(tarea, tareas.indexOf(tarea), false, true));
+    }
+
+    function renderTarea(tarea, index, esVencida, esCompletada = false) {
+      const li = document.createElement("li");
+      li.dataset.priority = tarea.prioridad;
+      if (esVencida && !tarea.completada) li.classList.add("vencida");
+      if (tarea.completada || esCompletada) li.classList.add("completed");
+      li.style.opacity = 0;
+      setTimeout(() => { li.style.opacity = 1; }, 50);
+      li.innerHTML = `
+        <input type="checkbox" ${tarea.completada ? "checked" : ""} onclick="toggleCompleta(${index})" aria-label="Marcar completada" />
+        <div class="task-info">
+          <strong>${tarea.nombre}</strong>
+          <div class="date-label">
+            Prioridad: ${tarea.prioridad} | Fecha: ${tarea.fecha}
+            ${esVencida && !tarea.completada ? '<span class="vencida-label">¡Vencida!</span>' : ''}
+          </div>
+        </div>
+        <div class="task-actions">
+          <button onclick="editarTarea(${index})" aria-label="Editar">✏️</button>
+          <button onclick="eliminarTarea(${index})" aria-label="Eliminar">🗑️</button>
+        </div>
+      `;
+      lista.appendChild(li);
+    }
+
+    function editarTarea(index) {
+      const tarea = tareas[index];
+      inputNombre.value = tarea.nombre;
+      inputPrioridad.value = tarea.prioridad;
+      inputFecha.value = tarea.fecha;
+      btnAgregar.textContent = "Guardar";
+      btnCancelar.style.display = "inline-block";
+      editando = true;
+      indiceEditando = index;
+      formulario.style.display = "flex";
+      setTimeout(() => inputNombre.focus(), 100);
+    }
+
+    function toggleCompleta(index) {
+      // Marcar como completada en el array
+      tareas[index].completada = true;
+      
+      // Guardar el estado
+      guardarTareas();
+      
+      // Aplicar estilo visual inmediatamente
+      const tareaItem = document.querySelectorAll("#task-list li")[index];
+      if (tareaItem) {
+        tareaItem.classList.add("completed");
+      }
+      
+      // Mostrar mensaje de deshacer
+      tareaEliminada = tareas[index];
+      indexEliminado = index;
+      mostrarDeshacer();
+      
+      // Programar eliminación después de 3 segundos
+      timeoutDeshacer = setTimeout(() => {
+        // Eliminar la tarea completamente del array
+        tareas.splice(index, 1);
+        guardarTareas();
+        ordenarYMostrarTareas();
+        ocultarDeshacer();
+        tareaEliminada = null;
+        indexEliminado = null;
+      }, 3000);
+    }
+
+    function mostrarDeshacer() {
+      deshacerDiv.innerHTML = `Tarea completada. <button onclick="deshacerEliminacion()">Deshacer</button>`;
+      deshacerDiv.style.display = "block";
+    }
+
+    function ocultarDeshacer() {
+      deshacerDiv.style.display = "none";
+    }
+
+    function deshacerEliminacion() {
+      clearTimeout(timeoutDeshacer);
+      if (tareaEliminada && indexEliminado !== null) {
+        // Restaurar la tarea a su estado original (no completada)
+        tareas[indexEliminado].completada = false;
+        guardarTareas();
+        ordenarYMostrarTareas();
+      }
+      ocultarDeshacer();
+      tareaEliminada = null;
+      indexEliminado = null;
+    }
+
+    function eliminarTarea(index) {
+      if (confirm("¿Estás seguro de que deseas eliminar esta tarea?")) {
+        const li = document.querySelectorAll("#task-list li")[index];
+        li.style.transition = "opacity 0.5s";
+        li.style.opacity = 0;
+        setTimeout(() => {
+          tareas.splice(index, 1);
+          guardarTareas();
+          ordenarYMostrarTareas();
+        }, 500);
+      }
+    }
+
+    // Accesibilidad: Enter para agregar tarea
+    inputNombre.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        agregarTarea();
+      }
+    });
+    inputFecha.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        agregarTarea();
+      }
+    });
+
+    cargarTareas();
+  </script>
+
+</body>
+</html>
